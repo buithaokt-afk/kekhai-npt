@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kê khai người phụ thuộc – Bepharco</title>
+<style>
+:root{--red:#9B0000;--red2:#C62828;--pink:#FCEDED;--line:#E3CFCF;--ink:#1f1f1f;--mut:#6b6b6b;--ok:#1E7A46;--warn:#B45309}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#F6F3F3}
+header{background:var(--red);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:19px;letter-spacing:.2px}
+header p{margin:3px 0 0;font-size:13px;opacity:.9}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+.steps{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap}
+.steps div{flex:1;min-width:130px;padding:8px 10px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:13px;color:var(--mut)}
+.steps div.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.steps div.done{color:var(--red);border-color:var(--red)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 4px;color:var(--red)}
+h3{font-size:15px;margin:14px 0 8px}
+.sub{color:var(--mut);font-size:13.5px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.opt{border:2px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:#fff;transition:.15s}
+.opt:hover{border-color:var(--red2)}
+.opt.sel{border-color:var(--red);background:var(--pink)}
+.opt .n{display:inline-block;background:var(--red);color:#fff;border-radius:6px;font-size:12px;padding:2px 8px;margin-bottom:8px}
+.opt b{display:block;font-size:15px;margin-bottom:4px}
+.opt span{font-size:13px;color:var(--mut)}
+.grp{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.grp>b{color:var(--red)}
+.row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed #eee}
+.row:last-child{border-bottom:0}
+.row label{flex:1;cursor:pointer}
+.qty{width:64px;padding:5px;border:1px solid #ccc;border-radius:6px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px}
+.fld label{display:block;font-size:12.5px;font-weight:600;margin-bottom:4px}
+.fld label i{color:var(--red2);font-style:normal}
+.fld input,.fld select,.fld textarea{width:100%;padding:8px 10px;border:1px solid #cbbcbc;border-radius:7px;font:inherit;font-size:14px;background:#fff}
+.fld input.bad,.fld select.bad{border-color:#d00;background:#fff5f5}
+.fld .chk input{width:auto}
+.fld small{color:var(--mut);font-size:11.5px}
+.npt{border:1px solid var(--line);border-left:5px solid var(--red);border-radius:10px;padding:14px;margin-bottom:14px;background:#fff}
+.npt h4{margin:0 0 10px;font-size:15px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0}
+.chk input{margin-top:3px}
+.note{background:#FFF7E6;border:1px solid #F5D49A;border-radius:8px;padding:10px 12px;font-size:13px;margin:10px 0}
+.warn{background:#FFF0F0;border:1px solid #F2B8B8;color:#8a1111;border-radius:8px;padding:10px 12px;font-size:13px;margin:10px 0}
+.btns{display:flex;gap:10px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;border-radius:9px;padding:10px 18px;cursor:pointer;border:2px solid var(--red)}
+.pri{background:var(--red);color:#fff}
+.sec{background:#fff;color:var(--red)}
+.mini{padding:5px 10px;font-size:12.5px;border-width:1px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{background:#fff;color:var(--red);border-width:1px}
+.tabs button.on{background:var(--red);color:#fff}
+.chtbl{width:100%;border-collapse:collapse;font-size:13px}
+.chtbl td,.chtbl th{border:1px solid #ddd;padding:6px;vertical-align:top}
+.chtbl input,.chtbl select{width:100%;padding:6px;border:1px solid #ccc;border-radius:5px;font:inherit;font-size:13px}
+.hidden{display:none!important}
+/* ---- giấy tờ A4 ---- */
+.paperwrap{background:#e9e4e4;padding:16px;border-radius:10px;overflow:auto}
+.paper{background:#fff;width:210mm;min-height:297mm;margin:0 auto 16px;padding:18mm 16mm 18mm 22mm;font-family:"Times New Roman",Times,serif;font-size:13pt;line-height:1.4;color:#000;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.paper .mau{float:right;border:1px solid #000;padding:3px 8px;font-size:11pt;text-align:center;max-width:78mm}
+.paper .qh{clear:both;text-align:center;font-weight:bold;padding-top:8px}
+.paper .tn{text-align:center;font-weight:bold}
+.paper .tn u{text-decoration:none;border-bottom:1px solid #000;padding-bottom:1px}
+.paper .tt{text-align:center;font-weight:bold;font-size:14pt;margin:18px 0 12px}
+.paper p{margin:4px 0;text-align:justify}
+.paper table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11pt}
+.paper th,.paper td{border:1px solid #000;padding:4px;vertical-align:top;text-align:center}
+.paper td.l{text-align:left}
+.paper .sign{display:flex;justify-content:flex-end;margin-top:14px}
+.paper .sign div{text-align:center;width:85mm}
+.paper .dots{color:#555}
+.paper h5{font-size:13pt;margin:10px 0 4px}
+.ck{font-family:"Times New Roman",serif}
+@media (max-width:820px){.paper{width:100%;min-height:auto;padding:14px}}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hbtn{background:#fff;color:var(--red);border:0;padding:8px 14px;font-size:13px}
+.big{background:var(--pink);border:2px dashed var(--red);border-radius:12px;padding:14px;margin:12px 0}
+.drop{display:block;border:2px dashed #c9a0a0;border-radius:12px;padding:22px;text-align:center;color:var(--mut);background:#fff;cursor:pointer}
+.drop.over{background:var(--pink);border-color:var(--red)}
+.adm{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+.adm th{background:#F6DADA;position:sticky;top:0}
+.adm th,.adm td{border:1px solid #e2d2d2;padding:5px 6px;vertical-align:top;text-align:left}
+.adm select,.adm input{font:inherit;font-size:12.5px;padding:4px;border:1px solid #ccc;border-radius:5px;width:100%}
+.tblwrap{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:8px}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:13px}
+.kpi b{display:block;font-size:20px;color:var(--red)}
+.st-du{color:var(--ok);font-weight:600}.st-thieu{color:#b00;font-weight:600}
+@media print{
+  body{background:#fff}
+  header,#s5,.wrap>*:not(#s4),#s4>*:not(.paperwrap),.tabs,.btns{display:none!important}
+  .paperwrap{background:#fff;padding:0}
+  .paper{box-shadow:none;margin:0;width:auto;min-height:auto;padding:0;page-break-after:always}
+  .paper.hidden{display:none!important}
+  @page{size:A4;margin:16mm 14mm 16mm 20mm}
+}
+</style>
+</head>
+<body>
+<header><div class="hdr"><div>
+  <h1>KÊ KHAI NGƯỜI PHỤ THUỘC ĐỂ TÍNH GIẢM TRỪ GIA CẢNH</h1>
+  <p>Công ty Cổ phần Dược phẩm Bến Tre · Phòng Hành chính Nhân sự · Tự động lập Giấy ủy quyền 41/UQ-ĐKT, Bảng kê 07/XN-NPT-TNCN, Phiếu khai báo NPT (tự đăng ký) và danh sách hồ sơ cần chuẩn bị</p>
+</div><button class="hbtn" id="admBtn" onclick="toggleAdmin()">Dành cho P.HCNS: Tổng hợp hồ sơ</button></div></header>
+<div class="wrap">
+  <div class="steps" id="stepbar">
+    <div>1. Chọn trường hợp</div><div>2. Chọn người phụ thuộc</div><div>3. Điền thông tin</div><div>4. Xuất hồ sơ</div>
+  </div>
+
+  <div id="nojs" class="card" style="border:2px solid #C62828;background:#FFF5F5">
+    <h2>⚠ Phần mềm chưa chạy được</h2>
+    <p style="margin:6px 0 10px">Bạn đang xem file trong <b>trình xem trước</b> (Zalo, Gmail, Outlook, ứng dụng Tệp…). Trình này chỉ hiển thị, không chạy được phần mềm. Hãy mở file bằng <b>trình duyệt</b>:</p>
+    <p style="margin:4px 0"><b>Máy tính:</b> lưu file về máy → nháy đúp để mở (Chrome, Edge, Cốc Cốc).</p>
+    <p style="margin:4px 0"><b>Điện thoại Android:</b> tải file về máy → mở ứng dụng <i>Tệp / Quản lý tệp</i> → chạm vào file → chọn <b>Mở bằng Chrome</b>. Trong Zalo: bấm <b>⋮</b> → <b>Mở bằng ứng dụng khác</b> → <b>Chrome</b>.</p>
+    <p style="margin:4px 0"><b>iPhone:</b> iPhone không cho mở loại file này bằng Safari. Hãy dùng <b>đường link</b> do P.HCNS cung cấp, hoặc kê khai trên máy tính.</p>
+  </div>
+  <noscript><style>#nojs{display:block!important}</style></noscript>
+
+  <!-- STEP 1 -->
+  <section id="s1" class="card">
+    <h2>Bạn cần làm gì?</h2>
+    <p class="sub">Chọn đúng một trường hợp. Nếu chưa chắc, hãy tra cứu người phụ thuộc trên eTax Mobile (Đăng ký thuế → Tra cứu thông tin người phụ thuộc) trước.</p>
+    <div class="grid" id="caseGrid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"></div>
+    <div class="note">Dữ liệu bạn nhập <b>chỉ nằm trên máy của bạn</b>, không gửi đi đâu và mất khi đóng trang. Hãy in hoặc tải hồ sơ về trước khi đóng.</div>
+    <div class="btns"><span></span><button class="pri" onclick="go(2)">Tiếp tục →</button></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="s2" class="card hidden">
+    <h2>Chọn người phụ thuộc</h2>
+    <p class="sub" id="s2sub">Tích chọn quan hệ của từng người phụ thuộc và nhập số người. Có thể chọn nhiều loại cùng lúc.</p>
+    <div id="typeBox"></div>
+    <div class="btns"><button class="sec" onclick="go(1)">← Quay lại</button><button class="pri" onclick="go(3)">Tiếp tục →</button></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="s3" class="hidden">
+    <div class="card">
+      <h2>Thông tin của bạn (người ủy quyền)</h2>
+      <p class="sub">Ô có dấu <b style="color:#C62828">*</b> là bắt buộc.</p>
+      <div class="f">
+        <div class="fld"><label>Họ và tên <i>*</i></label><input id="u_ten" data-req placeholder="VD: Nguyễn Văn An"></div>
+        <div class="fld"><label>Mã số thuế (số định danh cá nhân) <i>*</i></label><input id="u_mst" data-req inputmode="numeric" placeholder="12 số"></div>
+        <div class="fld"><label>Mã nhân viên <i>*</i></label><input id="u_manv" data-req></div>
+        <div class="fld"><label>Phòng ban / Chi nhánh / Nhà máy <i>*</i></label><input id="u_bp" data-req></div>
+        <div class="fld"><label>Điện thoại <i>*</i></label><input id="u_dt" data-req inputmode="tel"></div>
+        <div class="fld"><label>Email</label><input id="u_email" type="email"></div>
+        <div class="fld only07"><label>Nơi cấp giấy tờ tùy thân (dùng cho Mẫu 07)</label><input id="u_noicap" value="Bộ Công an"></div>
+        <div class="fld only07"><label>Nơi ở hiện tại (dùng cho Mẫu 07) <i>*</i></label><input id="u_noio"></div>
+        <div class="fld only6"><label>Chức danh</label><input id="u_cd"></div>
+        <div class="fld only6"><label>Hình thức bạn đã đăng ký với cơ quan thuế <i>*</i></label><select id="u_ht"><option value="">-- chọn --</option><option>eTax</option><option>eTax Mobile</option><option>VNeID</option><option>Nộp tại cơ quan thuế</option></select></div>
+        <div class="fld only6"><label>Loại khai báo <i>*</i></label><select id="u_loai" onchange="drawNpts()"><option value="">-- chọn --</option><option>Khai báo lần đầu</option><option>Tăng NPT</option><option>Giảm NPT</option><option>Thay đổi thông tin NPT</option></select></div>
+        <div class="fld only6"><label>Tài liệu nộp kèm</label><div class="chk" style="margin:4px 0"><input type="checkbox" id="u_tk20"><span>Có bản chụp Tờ khai 20-ĐKT đã nộp cho cơ quan thuế</span></div></div>
+        <div class="fld"><label>Địa danh ghi ở cuối giấy</label><input id="u_diadanh" placeholder="VD: Vĩnh Long"></div>
+        <div class="fld"><label>Ngày lập</label><input id="u_ngay" type="date"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="s3title">Thông tin người phụ thuộc</h2>
+      <p class="sub" id="s3sub"></p>
+      <div id="nptBox"></div>
+      <div id="errBox"></div>
+      <div class="btns"><button class="sec" onclick="go(2)">← Quay lại</button><button class="pri" onclick="go(4)">Xuất hồ sơ →</button></div>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section id="s4" class="hidden">
+    <div class="card">
+      <h2>Hồ sơ của bạn đã sẵn sàng</h2>
+      <p class="sub">Kiểm tra lại nội dung, sau đó <b>In / Lưu PDF</b> hoặc <b>Tải file Word</b>. In ra, <b>ký và ghi rõ họ tên</b>, kèm bản chụp giấy tờ theo danh sách, nộp cho P.HCNS <b>trước ngày 20</b> hằng tháng.</p>
+      <div class="tabs" id="docTabs"></div>
+      <div class="big"><b>⬇ Bước cuối – gửi dữ liệu cho P.HCNS:</b> bấm nút dưới đây để tải <b>file dữ liệu</b> (đuôi .json), gửi file này cho P.HCNS cùng hồ sơ (qua email hoặc thư mục chung). P.HCNS dùng file để tổng hợp, bạn không phải nhập lại.<br>
+        <button class="pri" style="margin-top:10px" onclick="downloadData()">⬇ Tải file dữ liệu gửi P.HCNS</button> <span id="dataMsg" style="font-size:13px;color:#1E7A46"></span></div>
+      <div class="btns" style="justify-content:flex-start">
+        <button class="pri" onclick="printDoc()">🖨 In / Lưu PDF</button>
+        <button class="sec" onclick="downloadWord()">⬇ Tải file Word</button>
+        <button class="sec" onclick="go(3)">✎ Sửa thông tin</button>
+        <button class="sec" onclick="resetAll()">↺ Làm hồ sơ mới</button>
+      </div>
+    </div>
+    <div class="paperwrap" id="papers"></div>
+  </section>
+
+  <!-- TỔNG HỢP P.HCNS -->
+  <section id="s5" class="hidden">
+    <div class="card">
+      <h2>Tổng hợp hồ sơ người phụ thuộc – P.HCNS</h2>
+      <p class="sub">Chọn hoặc kéo thả các file dữ liệu <b>NPT_….json</b> do NLĐ gửi (chọn được nhiều file một lúc). Cập nhật ngày nhận, tình trạng hồ sơ, rồi <b>Xuất Excel tổng hợp</b>. Dữ liệu chỉ xử lý trên máy này.</p>
+      <label class="drop" id="drop"><input type="file" id="impFile" accept=".json,application/json" multiple hidden>📂 Bấm để chọn file, hoặc kéo thả các file .json vào đây</label>
+      <div id="impMsg"></div>
+      <div class="kpi" id="kpi"></div>
+      <div class="btns" style="justify-content:flex-start">
+        <button class="pri" onclick="exportXlsx()">⬇ Xuất Excel tổng hợp (.xlsx)</button>
+        <button class="sec" onclick="saveSession()">💾 Lưu danh sách đang làm (.json)</button>
+        <button class="sec" onclick="clearAdm()">🗑 Xóa danh sách</button>
+        <button class="sec" onclick="toggleAdmin()">← Về trang kê khai</button>
+      </div>
+      <p class="sub" style="margin-top:8px">Mẹo: bấm <b>Lưu danh sách đang làm</b> trước khi đóng trang; lần sau chọn lại file đó để làm tiếp (tình trạng, ghi chú được giữ nguyên).</p>
+    </div>
+    <div class="card"><div class="tblwrap" id="admTbl"></div></div>
+  </section>
+</div>
+
+<script>
+/* ================== CẤU HÌNH ================== */
+const LOGO = 'data:image/jpeg;base64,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z+4lY4ZQw3L717mloPh2RPHGjaRc3ULC6licSQNuAUnjqBzxXcftI30MviXTrJN3m29sTJkcYc8Y/I1jfBy6l8RfFHT7i+tYStrbtsEUWxI9oJU8dDk1S+OGoSXvxJ1BHRV+yhIFx/EAM5/WvHXPXzmnGe8Itv5nRJRpZbNx2k/yOVVqeDxVVX96kD+9fXp2PmZQTJ80E1FvprPT5mSqSQ92qCRqGeoXbvmpNoxGuagc5NOkatvwp4M8T+KrqKDQ9HurkSHibYREBkAkueOM896xqVIQV5M6aVOUnZI5xuetT6Vpmo6xfx2Gl2U95cyEBYoULHkgdugyRyeK+ivA37Mk0irceMdX8pg4P2WyOcgHkM5HcY6YxXvngzwZ4b8IWItNA0qC0UABpAuZHOAMsx5J4FePiM2pw0p6s9rD4Ge8tD54+FH7Nk94i6j49kktYzho7C3k+dgV58xh90gkcD0PrX0zomladounQ6dpVlDaWsKhEjiUKAAMD6/Wr9FeDXxNSu7zZ6sKcYLQWiiisDQKKKKACg0UUAZ2t6Tput6dJp2rWMF5aygh4pUDA8e9fPHj79l61mlkuvBurm1XYxFndgupYAbVD9QCQck56+1fS9FbUcTUov3GROnGe5+enij4Y+PPDl15Oo+GtQILOEkt4jMjhTgsCmcD0zjiuSQ1+m5AIwRn1rB1vwd4W1u3S31bw9pt5FG+9Vkt1IDYIz0969WnnMkvfics8Insz87FPepFPNfcGs/Aj4Z6neC5fw+LUhQuy0maFOO+1TjPvWDrX7NfgO8EY0+bU9L253GOfzN//fecfhXVDOaL3TRx1Mvm9jyf9ly0l/tPWNTJQW8dusLMW5DFt35YBrzLxbeyXvirVLqWczs93JiQtncAxA5+gFfYXgL4N6L4Q03UbGz1XULhL/HmNMEyuARxge9ckP2X/Cw/5mLWfyi/+Jry8HiacMwq4iezSSOjE4ac8LTow3W58tK/vTw5FfXGjfs5eArOBo786jqTlsh5LgxlR6YTArY0z4FfDawvEuV0R5yn8FxcPIh+qk4New87orZM8xZTVZ8YeZV3TtL1bU0eTTtLvrxEOHaC3aQKfQ7QcV906T4A8F6Vdi707wxpdtOAVEiW6g4PUV0Fta21spW3t4oQTyI0C5/Kueee/wAsfvNoZN/NI+KtF+C3xH1SdI/7CNmjpvEt1KqJ9OMnP4V6D4b/AGZbuXypfEPiJYVaP95DaRZZH9NzcEfhX03RXDVzfET2djsp5XRhvqebeFfgn8PtAkWZNGW+uF2nzLtjJhlOQwB4Bz6V6HbW8FvEIreGOGMdERQAPwFTAUV586s6jvJ3O6FKEFaKFoooqDQKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Z';
+window.alertSafe = m => { try { alert(m); } catch (e) { console.log(m); } };
+const CTY = { ten: 'Công ty Cổ phần Dược phẩm Bến Tre', mst: '1300382591' };
+const CASES = [
+  { id: 1, t: 'Đăng ký người phụ thuộc mới', d: 'Người phụ thuộc chưa từng được đăng ký, chưa có mã số thuế người phụ thuộc.' },
+  { id: 2, t: 'Chuyển từ công ty cũ sang', d: 'Người phụ thuộc đã được đăng ký khi bạn làm ở công ty cũ, nay bạn chuyển về Bepharco.' },
+  { id: 3, t: 'Thay đổi thông tin người phụ thuộc', d: 'Đã đăng ký nhưng sai hoặc đổi thông tin: họ tên, ngày sinh, số Căn cước, quan hệ…' },
+  { id: 4, t: 'Giảm người phụ thuộc', d: 'Không còn đủ điều kiện giảm trừ, hoặc chuyển sang cho người khác đăng ký.' },
+  { id: 6, t: 'Đã tự đăng ký với cơ quan thuế', d: 'Bạn đã tự đăng ký, tăng, giảm hoặc thay đổi người phụ thuộc trên eTax, eTax Mobile, VNeID hoặc tại cơ quan thuế; nay khai báo để Công ty tính giảm trừ.' },
+  { id: 5, t: 'Nhận người phụ thuộc từ người khác', d: 'Người phụ thuộc trước đây được người khác (vợ/chồng, anh chị em…) đăng ký giảm trừ, nay chuyển sang giảm trừ cho bạn.' },
+];
+const GROUPS = [
+  { g: 'Con', items: [
+    { id: 'con_de', l: 'Con đẻ', rel: 'Con' },
+    { id: 'con_nuoi', l: 'Con nuôi', rel: 'Con nuôi' },
+    { id: 'con_rieng', l: 'Con riêng của vợ/chồng', rel: 'Con riêng' } ] },
+  { g: 'Vợ hoặc chồng', items: [ { id: 'vochong', l: 'Vợ hoặc chồng', rel: 'Vợ/Chồng', max: 1 } ] },
+  { g: 'Cha, mẹ', items: [
+    { id: 'chame_de', l: 'Cha đẻ, mẹ đẻ', rel: 'Cha/Mẹ', max: 2 },
+    { id: 'chame_vc', l: 'Cha, mẹ của vợ/chồng', rel: 'Cha/Mẹ vợ (chồng)', max: 2 },
+    { id: 'chame_nuoi', l: 'Cha nuôi, mẹ nuôi', rel: 'Cha/Mẹ nuôi', max: 2 },
+    { id: 'chame_ke', l: 'Cha dượng, mẹ kế', rel: 'Cha dượng/Mẹ kế', max: 2 } ] },
+  { g: 'Cá nhân khác không nơi nương tựa mà bạn trực tiếp nuôi dưỡng', items: [
+    { id: 'khac_acem', l: 'Anh, chị, em ruột', rel: 'Anh/Chị/Em ruột' },
+    { id: 'khac_ongba', l: 'Ông, bà nội; ông, bà ngoại', rel: 'Ông/Bà' },
+    { id: 'khac_chau', l: 'Cháu ruột (con của anh, chị, em ruột)', rel: 'Cháu ruột' },
+    { id: 'khac_khac', l: 'Người khác phải trực tiếp nuôi dưỡng theo quy định', rel: '' } ] },
+];
+CASES.sort((a, b) => a.id - b.id);
+const TYPE = {}; GROUPS.forEach(g => g.items.forEach(i => TYPE[i.id] = { ...i, group: g.g }));
+const isNN = n => (n.qt || '').startsWith('Nước');
+const isCon = t => t.startsWith('con_'), isKhac = t => t.startsWith('khac_');
+const CHITIEU = ['Họ và tên', 'Ngày, tháng, năm sinh', 'Số định danh cá nhân / số giấy tờ', 'Quan hệ với người nộp thuế', 'Thời điểm bắt đầu tính giảm trừ', 'Thời điểm kết thúc tính giảm trừ', 'Khác'];
+const LYDO = ['Con đủ 18 tuổi, không còn đi học và không thuộc trường hợp được tiếp tục giảm trừ', 'Người phụ thuộc có thu nhập bình quân tháng vượt 03 triệu đồng', 'Chuyển người phụ thuộc sang cho người khác đăng ký giảm trừ', 'Người phụ thuộc mất', 'Lý do khác'];
+
+/* ================== TRẠNG THÁI ================== */
+let S = { kase: null, qty: {}, npts: [] };
+let step = 1, curDoc = 0, DOCS = [];
+
+/* ================== BƯỚC 1 ================== */
+function drawCases() {
+  document.getElementById('caseGrid').innerHTML = CASES.map(c =>
+    `<div class="opt ${S.kase === c.id ? 'sel' : ''}" onclick="S.kase=${c.id};drawCases()"><span class="n">Trường hợp ${c.id}</span><b>${c.t}</b><span>${c.d}</span></div>`).join('');
+}
+/* ================== BƯỚC 2 ================== */
+function drawTypes() {
+  const k = S.kase;
+  document.getElementById('s2sub').innerHTML = k === 4
+    ? 'Tích chọn quan hệ của người phụ thuộc cần <b>giảm</b> và nhập số người.'
+    : k === 3 ? 'Tích chọn quan hệ của người phụ thuộc cần <b>thay đổi thông tin</b> và nhập số người.'
+    : 'Tích chọn quan hệ của từng người phụ thuộc và nhập số người. Có thể chọn nhiều loại cùng lúc.';
+  document.getElementById('typeBox').innerHTML = GROUPS.map(g => `<div class="grp"><b>${g.g}</b>${g.items.map(i => {
+    const q = S.qty[i.id] || 0;
+    return `<div class="row"><input type="checkbox" id="t_${i.id}" ${q ? 'checked' : ''} onchange="S.qty['${i.id}']=this.checked?1:0;drawTypes()">
+      <label for="t_${i.id}">${i.l}</label>
+      ${q ? `<span style="font-size:12.5px;color:#666">Số người</span><input class="qty" type="number" min="1" max="${i.max || 9}" value="${q}" onchange="S.qty['${i.id}']=Math.max(1,Math.min(${i.max || 9},+this.value||1))">` : ''}</div>`;
+  }).join('')}</div>`).join('') +
+  ([1, 2, 5].includes(k) ? `<div class="note">Người phụ thuộc phải <b>không có thu nhập</b> hoặc có thu nhập bình quân tháng trong năm từ tất cả các nguồn <b>không quá 03 triệu đồng</b> (khoản 1 Điều 3 Thông tư 87/2026/TT-BTC). Mỗi người phụ thuộc chỉ được tính giảm trừ cho <b>một</b> người nộp thuế.</div>` : '');
+}
+function syncNpts() {
+  const old = S.npts, out = [];
+  for (const g of GROUPS) for (const i of g.items) {
+    const q = S.qty[i.id] || 0;
+    const prev = old.filter(n => n.type === i.id);
+    for (let j = 0; j < q; j++) out.push(prev[j] || { type: i.id, qt: 'Việt Nam (có số định danh cá nhân)', rel: i.rel, changes: [{ ct: '', cu: '', moi: '' }] });
+  }
+  S.npts = out;
+}
+/* ================== BƯỚC 3 ================== */
+const F = (n, i, key, label, o = {}) => {
+  const v = (n[key] ?? '').toString().replace(/"/g, '&quot;');
+  const req = o.req ? ' data-req' : '';
+  if (o.sel) return `<div class="fld"><label>${label}${o.req ? ' <i>*</i>' : ''}</label><select data-i="${i}" data-k="${key}"${req}><option value="">-- chọn --</option>${o.sel.map(s => `<option ${s === n[key] ? 'selected' : ''}>${s}</option>`).join('')}</select>${o.hint ? `<small>${o.hint}</small>` : ''}</div>`;
+  return `<div class="fld"><label>${label}${o.req ? ' <i>*</i>' : ''}</label><input data-i="${i}" data-k="${key}" value="${v}" placeholder="${o.ph || ''}" ${o.num ? 'inputmode="numeric"' : ''}${req} ${o.fmt ? `data-fmt="${o.fmt}"` : ''}>${o.hint ? `<small>${o.hint}</small>` : ''}</div>`;
+};
+function drawNpts() {
+  const k = S.kase;
+  document.getElementById('s3title').textContent = ['', 'Thông tin người phụ thuộc đăng ký mới', 'Thông tin người phụ thuộc chuyển từ công ty cũ', 'Thông tin cần thay đổi', 'Người phụ thuộc cần giảm', 'Người phụ thuộc chuyển từ người khác sang cho bạn', 'Người phụ thuộc bạn đã đăng ký với cơ quan thuế'][k];
+  document.getElementById('s3sub').innerHTML = k === 1 ? 'Thông tin phải khớp với thẻ Căn cước / Cơ sở dữ liệu quốc gia về dân cư. Con chưa có thẻ Căn cước vẫn có số định danh cá nhân (ghi trên Giấy khai sinh hoặc tra trên VNeID).'
+    : k === 2 ? 'Lấy mã số thuế người phụ thuộc trên eTax Mobile (Đăng ký thuế → Tra cứu thông tin người phụ thuộc) và chụp màn hình thông tin chi tiết để nộp kèm.'
+    : k === 6 ? 'Ghi đúng thông tin <b>đã được cơ quan thuế ghi nhận</b> (xem trên eTax Mobile: Đăng ký thuế → Tra cứu thông tin người phụ thuộc) và chụp màn hình thông tin chi tiết từng người để nộp kèm. Giảm người phụ thuộc thì ghi thời điểm kết thúc.'
+    : k === 5 ? '<b>Người đang đăng ký giảm trừ</b> cho người phụ thuộc phải <b>báo giảm trước</b> (khai thời điểm kết thúc). Bạn chỉ được tính giảm trừ <b>từ tháng sau</b> tháng kết thúc đó. Mỗi người phụ thuộc chỉ được tính cho một người trong cùng thời gian.'
+    : k === 3 ? 'Mỗi thông tin cần đổi ghi một dòng: chỉ tiêu, thông tin cũ (đang đăng ký), thông tin mới (đúng theo giấy tờ).'
+    : 'Ghi tháng/năm <b>kết thúc</b> tính giảm trừ. Nếu chuyển người phụ thuộc cho người khác, người nhận chỉ đăng ký từ tháng sau tháng này.';
+  const has07 = S.npts.some(n => isKhac(n.type)) && [1, 2, 5].includes(k);
+  document.querySelectorAll('.only6').forEach(e => e.classList.toggle('hidden', k !== 6));
+  ['u_ht', 'u_loai'].forEach(id => document.getElementById(id).toggleAttribute('data-req', k === 6));
+  document.querySelectorAll('.only07').forEach(e => e.classList.toggle('hidden', !has07));
+  document.getElementById('u_noio').toggleAttribute('data-req', has07);
+
+  document.getElementById('nptBox').innerHTML = S.npts.map((n, i) => {
+    const T = TYPE[n.type]; let h = `<div class="npt"><h4>Người phụ thuộc ${i + 1} · <span style="color:#9B0000">${T.l}</span></h4><div class="f">`;
+    if (k === 1) {
+      h += F(n, i, 'qt', 'Quốc tịch', { sel: ['Việt Nam (có số định danh cá nhân)', 'Nước ngoài / người Việt Nam ở nước ngoài không có số định danh'], req: 1 });
+      h += F(n, i, 'ten', 'Họ và tên', { req: 1 });
+      h += F(n, i, 'ns', 'Ngày, tháng, năm sinh', { req: 1, ph: 'dd/mm/yyyy', fmt: 'date' });
+      if (isNN(n)) {
+        h += F(n, i, 'quoctich', 'Quốc tịch (ghi cụ thể)', { req: 1 });
+        h += F(n, i, 'hc_so', 'Số hộ chiếu', { req: 1 }) + F(n, i, 'hc_ngay', 'Ngày cấp hộ chiếu', { req: 1, ph: 'dd/mm/yyyy', fmt: 'date' }) + F(n, i, 'hc_noi', 'Nơi cấp hộ chiếu', { req: 1 });
+        h += F(n, i, 'dc_tt', 'Địa chỉ nơi thường trú', { req: 1 }) + F(n, i, 'dc_ht', 'Địa chỉ hiện tại', { req: 1 });
+      } else h += F(n, i, 'sdd', 'Số định danh cá nhân', { req: 1, num: 1, ph: '12 số', fmt: 'id12' });
+      h += F(n, i, 'dt', 'Điện thoại liên hệ') + F(n, i, 'em', 'Email');
+      h += F(n, i, 'rel', 'Quan hệ với bạn (ghi trên giấy ủy quyền)', { req: 1 });
+      h += F(n, i, 'bd', 'Thời điểm bắt đầu tính giảm trừ', { req: 1, ph: 'mm/yyyy', fmt: 'my', hint: 'Tháng/năm bắt đầu nghĩa vụ nuôi dưỡng' });
+      h += F(n, i, 'kt', 'Thời điểm kết thúc tính giảm trừ', { ph: 'mm/yyyy (để trống nếu chưa xác định)', fmt: 'my' });
+    } else if (k === 2) {
+      h += F(n, i, 'ten', 'Họ và tên', { req: 1 }) + F(n, i, 'mst', 'Mã số thuế người phụ thuộc', { req: 1, num: 1, fmt: 'mst' });
+      h += F(n, i, 'ns', 'Ngày, tháng, năm sinh', { req: 1, ph: 'dd/mm/yyyy', fmt: 'date' }) + F(n, i, 'rel', 'Quan hệ với bạn', { req: 1 });
+      h += F(n, i, 'bdcu', 'Thời điểm bắt đầu giảm trừ (theo eTax)', { ph: 'mm/yyyy', fmt: 'my' });
+      h += F(n, i, 'ctycu', 'Công ty cũ (tên – mã số thuế)', { req: 1 });
+      h += F(n, i, 'bd', 'Tháng bắt đầu giảm trừ tại Bepharco', { req: 1, ph: 'mm/yyyy', fmt: 'my' });
+    } else if (k === 6) {
+      const giam = val('u_loai') === 'Giảm NPT';
+      h += F(n, i, 'ten', 'Họ và tên người phụ thuộc', { req: 1 }) + F(n, i, 'ns', 'Ngày sinh', { req: 1, ph: 'dd/mm/yyyy', fmt: 'date' });
+      h += F(n, i, 'sdd', 'Số định danh cá nhân / MST của NPT', { req: 1, num: 1, fmt: 'mst' }) + F(n, i, 'rel', 'Quan hệ với bạn', { req: 1 });
+      h += F(n, i, 'bd', 'Thời điểm bắt đầu giảm trừ', { req: !giam, ph: 'mm/yyyy', fmt: 'my' }) + F(n, i, 'kt', 'Thời điểm kết thúc giảm trừ' + (giam ? '' : ' (nếu có)'), { req: giam, ph: 'mm/yyyy', fmt: 'my' });
+    } else if (k === 5) {
+      h += F(n, i, 'ten', 'Họ và tên người phụ thuộc', { req: 1 }) + F(n, i, 'ns', 'Ngày, tháng, năm sinh', { req: 1, ph: 'dd/mm/yyyy', fmt: 'date' });
+      h += F(n, i, 'sdd', 'Số định danh cá nhân', { req: 1, num: 1, ph: '12 số', fmt: 'id12' }) + F(n, i, 'mst', 'Mã số thuế người phụ thuộc (nếu khác số định danh)', { num: 1, fmt: 'mst' });
+      h += F(n, i, 'dt', 'Điện thoại liên hệ') + F(n, i, 'em', 'Email');
+      h += F(n, i, 'rel', 'Quan hệ với bạn', { req: 1 });
+      h += F(n, i, 'bd', 'Tháng bắt đầu giảm trừ cho bạn', { req: 1, ph: 'mm/yyyy', fmt: 'my', hint: 'Từ tháng sau tháng kết thúc giảm trừ ở người đăng ký trước' });
+    } else if (k === 3) {
+      h += F(n, i, 'ten', 'Họ và tên (đang đăng ký)', { req: 1 }) + F(n, i, 'mst', 'Mã số thuế người phụ thuộc', { req: 1, num: 1, fmt: 'mst' });
+      h += `</div><h3>Nội dung thay đổi</h3><table class="chtbl"><tr><th style="width:32%">Chỉ tiêu</th><th>Thông tin cũ</th><th>Thông tin mới</th><th style="width:40px"></th></tr>` +
+        n.changes.map((c, j) => `<tr><td><select data-i="${i}" data-c="${j}" data-k="ct"><option value="">-- chọn --</option>${CHITIEU.map(s => `<option ${s === c.ct ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
+        <td><input data-i="${i}" data-c="${j}" data-k="cu" value="${(c.cu || '').replace(/"/g, '&quot;')}"></td><td><input data-i="${i}" data-c="${j}" data-k="moi" value="${(c.moi || '').replace(/"/g, '&quot;')}"></td>
+        <td>${n.changes.length > 1 ? `<button class="sec mini" onclick="S.npts[${i}].changes.splice(${j},1);drawNpts()">✕</button>` : ''}</td></tr>`).join('') +
+        `</table><button class="sec mini" style="margin-top:8px" onclick="S.npts[${i}].changes.push({ct:'',cu:'',moi:''});drawNpts()">+ Thêm dòng thay đổi</button><div>`;
+    } else {
+      h += F(n, i, 'ten', 'Họ và tên', { req: 1 }) + F(n, i, 'mst', 'Mã số thuế người phụ thuộc', { req: 1, num: 1, fmt: 'mst' });
+      h += F(n, i, 'kt', 'Thời điểm kết thúc tính giảm trừ', { req: 1, ph: 'mm/yyyy', fmt: 'my' });
+      h += F(n, i, 'lydo', 'Lý do giảm', { req: 1, sel: LYDO });
+      if (n.lydo === 'Lý do khác') h += F(n, i, 'lydokhac', 'Ghi rõ lý do', { req: 1 });
+    }
+    h += `</div>`;
+    // điều kiện bổ sung
+    if ([1, 2, 5, 6].includes(k)) {
+      if (isCon(n.type)) {
+        h += `<div class="chk"><input type="checkbox" data-i="${i}" data-k="hoc" ${n.hoc ? 'checked' : ''}><span>Con từ đủ 18 tuổi đang theo học (đại học, cao đẳng, trung cấp, học nghề, phổ thông)</span></div>`;
+        h += `<div class="chk"><input type="checkbox" data-i="${i}" data-k="kt18" ${n.kt18 ? 'checked' : ''}><span>Con từ đủ 18 tuổi bị khuyết tật hoặc mất năng lực hành vi dân sự</span></div>`;
+      } else {
+        h += `<div class="f" style="margin:6px 0">` + F(n, i, 'gt', 'Giới tính (để kiểm tra độ tuổi lao động)', { sel: ['Nam', 'Nữ'] }) + `</div>`;
+        h += `<div class="chk"><input type="checkbox" data-i="${i}" data-k="knld" ${n.knld ? 'checked' : ''}><span>Người phụ thuộc không có khả năng lao động (suy giảm khả năng lao động từ 81% trở lên)</span></div>`;
+      }
+      h += `<div id="aw${i}"></div>`;
+      if (isKhac(n.type)) {
+        h += `<div class="f" style="margin-top:8px">` + F(n, i, 'noio', 'Nơi ở hiện tại của người phụ thuộc (Mẫu 07)', { req: 1 }) +
+          F(n, i, 'tyle', 'Tỷ lệ suy giảm khả năng lao động (%) – Mẫu 07', { num: 1, ph: 'để trống nếu không có' }) +
+          F(n, i, 'thunhap', 'Thu nhập bình quân tháng trong năm (đồng) – Mẫu 07', { num: 1, ph: '0 nếu không có thu nhập' }) + `</div>`;
+      }
+      h += `<div class="chk"><input type="checkbox" data-i="${i}" data-k="cf" data-reqck ${n.cf ? 'checked' : ''}><span><b>Tôi xác nhận</b> người này không có thu nhập hoặc thu nhập bình quân tháng không quá 03 triệu đồng, và chưa được người nộp thuế khác đăng ký giảm trừ.</span></div>`;
+    }
+    return h + `</div>`;
+  }).join('');
+  S.npts.forEach((n, i) => updAW(i));
+}
+/* ---- cảnh báo độ tuổi ---- */
+function retireAge(gt, y) { const d = y - 2021; return gt === 'Nữ' ? Math.min(60, 55 + 4 / 12 + d * 4 / 12) : Math.min(62, 60.25 + d * 0.25); }
+const fmtAge = a => { const y = Math.floor(a + 1e-9), m = Math.round((a - y) * 12); return y + ' tuổi' + (m ? ' ' + m + ' tháng' : ''); };
+function ageWarn(n) {
+  if (![1, 2, 5, 6].includes(S.kase) || !RX.date.test(n.ns || '')) return '';
+  const [d, m, y] = n.ns.split('/').map(Number), now = new Date(), age = (now - new Date(y, m - 1, d)) / 31557600000;
+  if (isCon(n.type)) {
+    if (age >= 18 && !n.hoc && !n.kt18) return `Con đã <b>${Math.floor(age)} tuổi</b> (từ đủ 18 tuổi): chỉ được giảm trừ nếu <b>đang theo học</b> hoặc <b>khuyết tật / mất năng lực hành vi dân sự</b>. Nếu đúng, hãy tích ô tương ứng và chuẩn bị giấy tờ chứng minh; nếu không, người này không đủ điều kiện giảm trừ.`;
+    return '';
+  }
+  const ra = retireAge(n.gt, now.getFullYear());
+  if (age >= 18 && age < ra && !n.knld) return `Người phụ thuộc <b>${Math.floor(age)} tuổi</b> đang <b>trong độ tuổi lao động</b> (chưa đến tuổi nghỉ hưu năm ${now.getFullYear()}: ${n.gt ? (n.gt === 'Nữ' ? 'nữ ' : 'nam ') + fmtAge(ra) : 'nam ' + fmtAge(retireAge('Nam', now.getFullYear())) + ', nữ ' + fmtAge(retireAge('Nữ', now.getFullYear())) + ' – chọn giới tính để kiểm tra chính xác'}). Chỉ được giảm trừ nếu <b>không có khả năng lao động</b>: tích ô tương ứng và chuẩn bị giấy tờ chứng minh tỷ lệ suy giảm khả năng lao động từ 81% trở lên.`;
+  return '';
+}
+function updAW(i) { const b = document.getElementById('aw' + i); if (!b) return; const w = ageWarn(S.npts[i]); b.innerHTML = w ? `<div class="warn">⚠ ${w}</div>` : ''; }
+document.addEventListener('input', e => {
+  const el = e.target; if (el.dataset.i === undefined) return;
+  const n = S.npts[+el.dataset.i]; if (!n) return;
+  if (el.dataset.c !== undefined) n.changes[+el.dataset.c][el.dataset.k] = el.value;
+  else n[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value;
+  el.classList.remove('bad');
+  if (['ns', 'gt', 'hoc', 'kt18', 'knld'].includes(el.dataset.k)) updAW(+el.dataset.i);
+});
+document.addEventListener('change', e => {
+  const el = e.target; if (el.dataset.i === undefined) return;
+  if (['qt', 'lydo'].includes(el.dataset.k)) drawNpts();
+});
+
+/* ================== KIỂM TRA ================== */
+const RX = { date: /^(0?[1-9]|[12]\d|3[01])\/(0?[1-9]|1[0-2])\/(19|20)\d\d$/, my: /^(0?[1-9]|1[0-2])\/(20)\d\d$/, id12: /^\d{12}$/, mst: /^(\d{10}|\d{12}|\d{10}-\d{3})$/ };
+const MSG = { date: 'dạng dd/mm/yyyy', my: 'dạng mm/yyyy', id12: 'đủ 12 chữ số', mst: '10 hoặc 12 chữ số' };
+const lbl = el => (el.dataset.i !== undefined ? 'Người phụ thuộc ' + (+el.dataset.i + 1) + ' – ' : '') + (el.closest('.fld')?.querySelector('label')?.textContent || '').replace('*', '').trim();
+function validate() {
+  const errs = [];
+  document.querySelectorAll('#s3 [data-req]').forEach(el => {
+    if (el.closest('.hidden')) return;
+    if (!el.value.trim()) { el.classList.add('bad'); errs.push(lbl(el) + ': chưa nhập'); }
+  });
+  document.querySelectorAll('#s3 [data-fmt]').forEach(el => {
+    const v = el.value.trim(); if (v && !RX[el.dataset.fmt].test(v)) { el.classList.add('bad'); errs.push(lbl(el) + ': nhập ' + MSG[el.dataset.fmt]); }
+  });
+  if (!/^\d{10,12}$/.test(val('u_mst'))) { document.getElementById('u_mst').classList.add('bad'); errs.push('Mã số thuế của bạn: 10 hoặc 12 chữ số'); }
+  document.querySelectorAll('#s3 [data-reqck]').forEach(el => { if (!el.checked) errs.push('Người phụ thuộc ' + (+el.dataset.i + 1) + ': chưa tích ô xác nhận điều kiện thu nhập'); });
+  if (S.kase === 3) S.npts.forEach((n, i) => { if (!n.changes.some(c => c.ct && c.moi)) errs.push('Người phụ thuộc ' + (i + 1) + ': chưa nhập nội dung thay đổi (chỉ tiêu và thông tin mới)'); });
+  const warns = [];
+  S.npts.forEach((n, i) => { const w = ageWarn(n); if (w) warns.push(`Người phụ thuộc ${i + 1} (${esc(n.ten || '')}): ` + w); });
+  const box = document.getElementById('errBox');
+  box.innerHTML = (errs.length ? `<div class="warn"><b>Vui lòng kiểm tra lại:</b><br>• ${[...new Set(errs)].join('<br>• ')}</div>` : '') + (warns.length ? `<div class="note">⚠ ${warns.join('<br>⚠ ')}</div>` : '');
+  if (errs.length) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return !errs.length;
+}
+
+/* ================== DANH SÁCH HỒ SƠ ================== */
+function proofs(n) {
+  const t = n.type, L = [];
+  const cc = 'Thẻ Căn cước của người phụ thuộc';
+  if (isNN(n) && S.kase === 1) L.push('Hộ chiếu của người phụ thuộc');
+  if (t === 'con_de') L.push('Giấy khai sinh của con (hoặc quyết định công nhận việc nhận cha, mẹ, con / văn bản của cơ quan có thẩm quyền xác định quan hệ cha, mẹ, con)', 'Thẻ Căn cước của con (nếu đã được cấp)');
+  if (t === 'con_nuoi') L.push('Giấy khai sinh của con', 'Thẻ Căn cước của con (nếu có)', 'Quyết định công nhận việc nuôi con nuôi hoặc Giấy chứng nhận việc nuôi con nuôi');
+  if (t === 'con_rieng') L.push('Giấy khai sinh của con', 'Thẻ Căn cước của con (nếu có)', 'Giấy chứng nhận kết hôn của bạn hoặc giấy tờ khác chứng minh quan hệ với con riêng');
+  if (isCon(t) && n.hoc) L.push('Thẻ học sinh/sinh viên, giấy xác nhận của nhà trường hoặc giấy tờ khác chứng minh con đang theo học');
+  if (isCon(t) && n.kt18) L.push('Giấy xác nhận khuyết tật hoặc giấy tờ xác định mất năng lực hành vi dân sự');
+  if (t === 'vochong') L.push(cc, 'Giấy chứng nhận kết hôn hoặc giấy tờ khác do cơ quan có thẩm quyền cấp');
+  if (t === 'chame_de') L.push('Thẻ Căn cước của cha/mẹ', 'Giấy khai sinh của bạn (hoặc quyết định công nhận việc nhận cha, mẹ, con / văn bản của cơ quan có thẩm quyền xác định quan hệ)');
+  if (t === 'chame_vc') L.push('Thẻ Căn cước của cha/mẹ vợ (chồng)', 'Giấy chứng nhận kết hôn của bạn', 'Giấy khai sinh của vợ/chồng bạn (chứng minh quan hệ với cha/mẹ)');
+  if (t === 'chame_nuoi') L.push('Thẻ Căn cước của cha/mẹ nuôi', 'Quyết định công nhận việc nuôi con nuôi hoặc Giấy chứng nhận việc nuôi con nuôi');
+  if (t === 'chame_ke') L.push('Thẻ Căn cước của cha dượng/mẹ kế', 'Giấy khai sinh của bạn', 'Giấy chứng nhận kết hôn (hoặc giấy tờ khác chứng minh quan hệ vợ chồng) giữa cha dượng và mẹ đẻ, hoặc giữa mẹ kế và cha đẻ của bạn');
+  if (isKhac(t)) L.push(cc, 'Bảng kê khai về người phải trực tiếp nuôi dưỡng – Mẫu 07/XN-NPT-TNCN (đã lập kèm)', 'Giấy tờ chứng minh quan hệ và nghĩa vụ nuôi dưỡng (nếu có)');
+  if (!isCon(t) && n.knld) L.push('Giấy tờ chứng minh tỷ lệ suy giảm khả năng lao động từ 81% trở lên');
+  return L;
+}
+function changeProofs(n) {
+  const L = new Set();
+  n.changes.forEach(c => {
+    if (c.ct === 'Họ và tên' || c.ct === 'Ngày, tháng, năm sinh') { L.add('Thẻ Căn cước của người phụ thuộc (thông tin mới)'); L.add('Giấy khai sinh hoặc quyết định cải chính hộ tịch thể hiện thông tin mới'); }
+    if (c.ct === 'Số định danh cá nhân / số giấy tờ') L.add('Thẻ Căn cước của người phụ thuộc (thông tin mới)');
+    if (c.ct === 'Quan hệ với người nộp thuế') proofs(n).forEach(x => L.add(x));
+    if (c.ct === 'Thời điểm bắt đầu tính giảm trừ' || c.ct === 'Thời điểm kết thúc tính giảm trừ') L.add('Giải trình lý do điều chỉnh thời điểm giảm trừ với P.HCNS');
+    if (c.ct === 'Khác') L.add('Giấy tờ thể hiện thông tin mới');
+  });
+  return [...L];
+}
+function checklist() {
+  const k = S.kase, out = [];
+  out.push({ h: 'Giấy tờ lập từ phần mềm này (in, ký, ghi rõ họ tên)', items: [k === 6 ? 'Phiếu khai báo thông tin người phụ thuộc (NLĐ tự đăng ký với cơ quan thuế)' : 'Giấy ủy quyền đăng ký thuế – Mẫu 41/UQ-ĐKT'].concat(has07() ? ['Bảng kê khai về người phải trực tiếp nuôi dưỡng – Mẫu 07/XN-NPT-TNCN'] : []).concat(['File dữ liệu ' + dataName() + ' (tải ở bước Xuất hồ sơ, gửi P.HCNS)']) });
+  S.npts.forEach((n, i) => {
+    let items = [];
+    if (k === 1) items = proofs(n);
+    if (k === 2) items = ['Ảnh chụp màn hình thông tin chi tiết người phụ thuộc trên eTax Mobile (có mã số thuế, thời điểm giảm trừ)'].concat(proofs(n).filter(x => !x.includes('Mẫu 07')));
+    if (k === 3) items = changeProofs(n);
+    if (k === 4) items = ['Giấy tờ liên quan đến lý do giảm (nếu có)'];
+    if (k === 6) items = ['Ảnh chụp màn hình thông tin chi tiết người phụ thuộc đã được cơ quan thuế ghi nhận trên eTax/eTax Mobile/VNeID, hoặc thông báo của cơ quan thuế'].concat(document.getElementById('u_tk20').checked ? ['Bản chụp Tờ khai 20-ĐKT đã nộp cho cơ quan thuế'] : []).concat(n.hoc || n.kt18 || n.knld ? ['Giấy tờ chứng minh điều kiện (đang theo học / khuyết tật / không có khả năng lao động) – bạn tự lưu, xuất trình khi được yêu cầu'] : []);
+    if (k === 5) items = [`Giấy tờ thể hiện người đăng ký trước đã báo giảm người phụ thuộc (ảnh chụp thông tin người phụ thuộc trên eTax Mobile có thời điểm kết thúc, hoặc giấy ủy quyền/tờ khai báo giảm đã nộp)`].concat(proofs(n));
+    out.push({ h: `Người phụ thuộc ${i + 1}: ${n.ten || '(chưa nhập tên)'} – ${TYPE[n.type].l}`, items: items.length ? items : ['Không cần giấy tờ bổ sung'] });
+  });
+  return out;
+}
+const has07 = () => [1, 2, 5].includes(S.kase) && S.npts.some(n => isKhac(n.type));
+
+/* ================== LẬP GIẤY TỜ ================== */
+const val = id => (document.getElementById(id).value || '').trim();
+const esc = s => (s || '').toString().replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const dots = (s, w = '……………') => s ? esc(s) : `<span class="dots">${w}</span>`;
+function ngayLap() {
+  const d = val('u_ngay') ? new Date(val('u_ngay')) : null;
+  return `${dots(val('u_diadanh'), '…………')}, ngày ${d ? String(d.getDate()).padStart(2, '0') : '……'} tháng ${d ? String(d.getMonth() + 1).padStart(2, '0') : '……'} năm ${d ? d.getFullYear() : '20……'}`;
+}
+const HEAD = (mau) => `<div class="mau"><b>Mẫu số: ${mau}</b><br><i>(Kèm theo Thông tư số 90/2026/TT-BTC ngày 30 tháng 6 năm 2026 của Bộ trưởng Bộ Tài chính)</i></div>
+<div class="qh">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="tn"><u>Độc lập - Tự do - Hạnh phúc</u></div>`;
+function attachList() {
+  const L = []; checklist().slice(1).forEach((g, i) => g.items.forEach(x => { if (!/^Không cần|^Giải trình|Mẫu 07|^File dữ liệu|nếu có\)$/.test(x)) L.push('Bản chụp ' + x.charAt(0).toLowerCase() + x.slice(1).replace(/ \(.*?\)$/, '') + ' – ' + (S.npts[i].ten || '')); }));
+  if (has07()) L.push('Bảng kê khai về người phải trực tiếp nuôi dưỡng (Mẫu 07/XN-NPT-TNCN)');
+  return [...new Set(L)];
+}
+function doc41() {
+  const k = S.kase;
+  let h = HEAD('41/UQ-ĐKT') + `<div class="tt">GIẤY ỦY QUYỀN ĐĂNG KÝ THUẾ</div>
+  <p>Tên tôi là: <b>${esc(val('u_ten').toUpperCase())}</b></p><p>Mã số thuế đã được cấp: ${esc(val('u_mst'))}</p>`;
+  if (k === 1 || k === 5) {
+    h += `<p>Căn cứ Thông tư số 90/2026/TT-BTC, nay tôi ủy quyền cho <b>${CTY.ten}</b>, mã số thuế <b>${CTY.mst}</b> đăng ký thuế cho người phụ thuộc của tôi với các thông tin như sau:</p>`;
+    const vn = S.npts.filter(n => !isNN(n)), nn = S.npts.filter(n => isNN(n));
+    if (vn.length) h += `<p><i>a) Đối với người phụ thuộc là người có quốc tịch Việt Nam có thông tin trong Cơ sở dữ liệu quốc gia về dân cư:</i></p>
+      <table><tr><th>Họ và tên</th><th>Ngày, tháng, năm sinh</th><th>Số định danh cá nhân</th><th>Điện thoại liên hệ</th><th>Email</th><th>Quan hệ của người phụ thuộc với cá nhân</th><th>Thời điểm bắt đầu tính giảm trừ (tháng/năm)</th><th>Thời điểm kết thúc tính giảm trừ (tháng/năm)</th></tr>
+      ${vn.map(n => `<tr><td class="l">${esc(n.ten)}</td><td>${esc(n.ns)}</td><td>${esc(n.sdd)}</td><td>${esc(n.dt)}</td><td>${esc(n.em)}</td><td>${esc(n.rel)}</td><td>${esc(n.bd)}</td><td>${esc(n.kt)}</td></tr>`).join('')}</table>`;
+    if (nn.length) h += `<p><i>b) Đối với người phụ thuộc là người có quốc tịch nước ngoài hoặc người có quốc tịch Việt Nam sinh sống tại nước ngoài:</i></p>
+      <table><tr><th rowspan="2">Họ và tên</th><th rowspan="2">Ngày, tháng, năm sinh</th><th rowspan="2">Quốc tịch</th><th colspan="3">Thông tin Hộ chiếu</th><th rowspan="2">Địa chỉ nơi thường trú</th><th rowspan="2">Địa chỉ hiện tại</th><th rowspan="2">Điện thoại liên hệ</th><th rowspan="2">Email</th><th rowspan="2">Quan hệ của người phụ thuộc với cá nhân</th><th rowspan="2">Thời điểm bắt đầu tính giảm trừ</th><th rowspan="2">Thời điểm kết thúc tính giảm trừ</th></tr><tr><th>Số</th><th>Ngày cấp</th><th>Nơi cấp</th></tr>
+      ${nn.map(n => `<tr><td class="l">${esc(n.ten)}</td><td>${esc(n.ns)}</td><td>${esc(n.quoctich)}</td><td>${esc(n.hc_so)}</td><td>${esc(n.hc_ngay)}</td><td>${esc(n.hc_noi)}</td><td class="l">${esc(n.dc_tt)}</td><td class="l">${esc(n.dc_ht)}</td><td>${esc(n.dt)}</td><td>${esc(n.em)}</td><td>${esc(n.rel)}</td><td>${esc(n.bd)}</td><td>${esc(n.kt)}</td></tr>`).join('')}</table>`;
+  } else {
+    h += `<p>Căn cứ Thông tư số 90/2026/TT-BTC, nay tôi ủy quyền cho <b>${CTY.ten}</b>, mã số thuế <b>${CTY.mst}</b> đăng ký thay đổi thông tin đăng ký thuế cho người phụ thuộc của tôi với các thông tin như sau:</p>
+    <table><tr><th>Họ và tên</th><th>Mã số thuế</th><th>Chỉ tiêu</th><th>Thông tin đăng ký cũ</th><th>Thông tin đăng ký mới</th></tr>`;
+    S.npts.forEach(n => {
+      let rows = [];
+      if (k === 2) rows = [['Tổ chức trả thu nhập nơi đăng ký giảm trừ gia cảnh', n.ctycu, `${CTY.ten} – MST ${CTY.mst} (từ tháng ${n.bd || '…'})`]];
+      if (k === 3) rows = n.changes.filter(c => c.ct).map(c => [c.ct, c.cu, c.moi]);
+      if (k === 4) rows = [['Thời điểm kết thúc tính giảm trừ (tháng/năm)', '', n.kt]];
+      rows.forEach((r, j) => h += `<tr>${j === 0 ? `<td class="l" rowspan="${rows.length}">${esc(n.ten)}</td><td rowspan="${rows.length}">${esc(n.mst)}</td>` : ''}<td class="l">${esc(r[0])}</td><td class="l">${esc(r[1])}</td><td class="l">${esc(r[2])}</td></tr>`);
+    });
+    h += `</table>`;
+    if (k === 4) h += `<p><i>Lý do giảm: ${S.npts.map(n => esc(n.ten) + ' – ' + esc(n.lydo === 'Lý do khác' ? n.lydokhac : n.lydo)).join('; ')}.</i></p>`;
+  }
+  const att = attachList();
+  h += `<p><b>Hồ sơ, tài liệu đính kèm:</b></p>${att.length ? att.map((x, i) => `<p>${i + 1}. ${esc(x)}.</p>`).join('') : '<p>1. ……………………………………</p>'}
+  <p>Tôi hoàn toàn chịu trách nhiệm trước pháp luật về thông tin đăng ký thuế, đăng ký giảm trừ gia cảnh của người phụ thuộc của tôi trên giấy ủy quyền này./.</p>
+  <div class="sign"><div><i>${ngayLap()}</i><br><b>NGƯỜI ỦY QUYỀN</b><br><i>(Ký, ghi rõ họ tên)</i><br><br><br><br><b>${esc(val('u_ten'))}</b></div></div>`;
+  return h;
+}
+function doc07() {
+  const L = S.npts.filter(n => isKhac(n.type));
+  return HEAD('07/XN-NPT-TNCN') + `<div class="tt">BẢNG KÊ KHAI VỀ NGƯỜI PHẢI TRỰC TIẾP NUÔI DƯỠNG</div>
+  <h5>I. THÔNG TIN NGƯỜI NỘP THUẾ</h5>
+  <p>[01] Họ và tên người nộp thuế: <b>${esc(val('u_ten').toUpperCase())}</b></p>
+  <p>[02] Mã số thuế: ${esc(val('u_mst'))}</p>
+  <p>[03] Nơi cấp: ${dots(val('u_noicap'))}</p>
+  <p>[04] Nơi ở hiện tại: ${dots(val('u_noio'))}</p>
+  <p>Tôi kê khai những người dưới đây hiện đang sống cùng tôi và tôi có trách nhiệm trực tiếp nuôi dưỡng theo quy định tại khoản 2 Điều 47 Nghị định số 253/2026/NĐ-CP:</p>
+  <table><tr><th>STT<br>[05]</th><th>Họ và tên người phụ thuộc<br>[06]</th><th>Ngày, tháng, năm sinh<br>[07]</th><th>Số định danh cá nhân / Mã số thuế / Hộ chiếu<br>[08]</th><th>Quan hệ với người nộp thuế<br>[09]</th><th>Nơi ở hiện tại của người phụ thuộc<br>[10]</th><th>Tỷ lệ suy giảm khả năng lao động (%)<br>[11]</th><th>Thu nhập bình quân tháng trong năm (đồng)<br>[12]</th></tr>
+  ${L.map((n, i) => `<tr><td>${i + 1}</td><td class="l">${esc(n.ten)}</td><td>${esc(n.ns)}</td><td>${esc(n.sdd || n.mst || n.hc_so)}</td><td>${esc(n.rel)}</td><td class="l">${esc(n.noio)}</td><td>${esc(n.tyle)}</td><td>${n.thunhap ? Number(n.thunhap).toLocaleString('vi-VN') : ''}</td></tr>`).join('')}</table>
+  <h5>II. HỒ SƠ, TÀI LIỆU ĐÍNH KÈM (nếu có)</h5><p>1. Bản chụp thẻ Căn cước của người phụ thuộc.</p><p>2. ……………………………………………</p>
+  <p>Tôi cam đoan những nội dung kê khai trên là đúng sự thật và chịu trách nhiệm trước pháp luật về những nội dung đã khai./.</p>
+  <div class="sign"><div><i>${ngayLap()}</i><br><b>NGƯỜI LÀM ĐƠN</b><br><i>(Ký, ghi rõ họ tên)</i><br><br><br><br><b>${esc(val('u_ten'))}</b></div></div>`;
+}
+const ck = (on, t) => `<span class="ck">${on ? '☒' : '☐'}</span> ${t}`;
+function docPhieu() {
+  const ht = val('u_ht'), lo = val('u_loai');
+  const rows = S.npts.map((n, i) => `<tr><td>${i + 1}</td><td class="l">${esc(n.ten)}</td><td>${esc(n.ns)}</td><td>${esc(n.sdd)}</td><td>${esc(n.rel)}</td><td>${esc(n.bd)}</td><td>${esc(n.kt)}</td></tr>`).join('');
+  return `<table style="border:0;margin:0 0 6px"><tr><td style="border:0;width:24mm;padding:0"><img src="${LOGO}" style="width:22mm;height:22mm"></td>
+  <td style="border:0;font-weight:bold;font-size:12pt;vertical-align:middle">CÔNG TY CỔ PHẦN<br>DƯỢC PHẨM BẾN TRE</td>
+  <td style="border:0;font-weight:bold;font-size:12pt;vertical-align:middle">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM<br><u>Độc lập - Tự do - Hạnh phúc</u></td></tr></table>
+  <div class="tt" style="margin-bottom:2px">PHIẾU KHAI BÁO THÔNG TIN NGƯỜI PHỤ THUỘC</div>
+  <p style="text-align:center"><i>(Áp dụng cho người lao động đã tự đăng ký người phụ thuộc trực tiếp với cơ quan thuế)</i></p>
+  <p style="text-align:center"><b>Kính gửi: Phòng Hành chính Nhân sự – Công ty Cổ phần Dược phẩm Bến Tre</b></p>
+  <p>Tôi tên là: <b>${esc(val('u_ten').toUpperCase())}</b> &nbsp;&nbsp; Mã nhân viên: ${esc(val('u_manv'))}</p>
+  <p>Phòng ban/Chi nhánh/Nhà máy: ${esc(val('u_bp'))} &nbsp;&nbsp; Chức danh: ${dots(val('u_cd'))}</p>
+  <p>Số định danh cá nhân (đồng thời là mã số thuế TNCN): ${esc(val('u_mst'))}</p>
+  <p>Số điện thoại liên hệ: ${esc(val('u_dt'))} &nbsp;&nbsp; Email: ${dots(val('u_email'))}</p>
+  <p>Tôi xin thông báo đã tự thực hiện đăng ký người phụ thuộc (NPT) trực tiếp với cơ quan thuế và đã được cơ quan thuế ghi nhận. Đề nghị Công ty cập nhật các thông tin dưới đây làm căn cứ tính giảm trừ gia cảnh khi khấu trừ thuế thu nhập cá nhân (TNCN) đối với thu nhập từ tiền lương, tiền công của tôi tại Công ty.</p>
+  <p><b>Hình thức đăng ký với cơ quan thuế:</b> ${['eTax', 'eTax Mobile', 'VNeID', 'Nộp tại cơ quan thuế'].map(x => ck(ht === x, x)).join('&nbsp;&nbsp; ')}</p>
+  <p><b>Loại khai báo:</b> ${['Khai báo lần đầu', 'Tăng NPT', 'Giảm NPT', 'Thay đổi thông tin NPT'].map(x => ck(lo === x, x)).join('&nbsp;&nbsp; ')}</p>
+  <h5>I. THÔNG TIN NGƯỜI PHỤ THUỘC ĐÃ ĐĂNG KÝ VỚI CƠ QUAN THUẾ</h5>
+  <table><tr><th>STT</th><th>Họ và tên người phụ thuộc</th><th>Ngày sinh</th><th>Số định danh cá nhân / MST của NPT</th><th>Quan hệ với NLĐ</th><th>Thời điểm bắt đầu giảm trừ (tháng/năm)</th><th>Thời điểm kết thúc giảm trừ (nếu có)</th></tr>${rows}</table>
+  <p style="font-size:11.5pt"><i><b>Ghi chú:</b> Mỗi NPT ghi một dòng. Họ tên, ngày sinh, số định danh cá nhân và thời điểm giảm trừ phải khớp với thông tin đã đăng ký với cơ quan thuế. Trường hợp giảm NPT, ghi thời điểm kết thúc giảm trừ.</i></p>
+  <h5>II. TÀI LIỆU ĐÍNH KÈM</h5>
+  <p>${ck(true, 'Bản chụp/file PDF thông báo của cơ quan thuế xác nhận đăng ký thuế cho NPT, hoặc ảnh chụp màn hình thông tin NPT ở trạng thái đã được cơ quan thuế ghi nhận trên eTax/eTax Mobile/VNeID.')}</p>
+  <p>${ck(document.getElementById('u_tk20').checked, 'Bản chụp Tờ khai đăng ký thuế Mẫu số 20-ĐKT đã nộp cho cơ quan thuế.')}</p>
+  <h5>III. CAM KẾT CỦA NGƯỜI LAO ĐỘNG</h5>
+  <p>1. Các thông tin kê khai trên là đúng sự thật và trùng khớp với dữ liệu đã đăng ký với cơ quan thuế.</p>
+  <p>2. Mỗi NPT nêu trên chỉ được tính giảm trừ gia cảnh một lần vào một người nộp thuế trong cùng thời gian; tôi không đăng ký giảm trừ gia cảnh cho các NPT này tại tổ chức trả thu nhập khác.</p>
+  <p>3. Tôi tự lưu giữ đầy đủ hồ sơ chứng minh NPT theo quy định và xuất trình khi cơ quan thuế hoặc Công ty yêu cầu.</p>
+  <p>4. Tôi tự chịu trách nhiệm trước pháp luật về tính chính xác của việc đăng ký, thay đổi NPT và kê khai thu nhập của NPT. Trường hợp kê khai sai dẫn đến phát sinh số thuế phải nộp thêm, tiền chậm nộp, tiền phạt (nếu có), tôi chịu trách nhiệm nộp và đồng ý để Công ty điều chỉnh số thuế khấu trừ, quyết toán thuế TNCN theo thực tế.</p>
+  <p>5. Khi có thay đổi về NPT (tăng, giảm, thay đổi thông tin), tôi sẽ thực hiện thay đổi với cơ quan thuế và thông báo cho Phòng Hành chính Nhân sự bằng phiếu này trong thời hạn 05 ngày làm việc kể từ ngày phát sinh thay đổi.</p>
+  <p>6. Tôi đồng ý để Công ty sử dụng thông tin cá nhân của tôi và của NPT nêu trên cho mục đích tính, khấu trừ và quyết toán thuế TNCN theo quy định.</p>
+  <p style="text-align:right;margin-top:8px"><i>${ngayLap()}</i></p>
+  <table style="margin-top:4px"><tr><th style="border:0">NGƯỜI TIẾP NHẬN<br><i style="font-weight:normal">(P. Hành chính Nhân sự)</i></th><th style="border:0">NGƯỜI LAO ĐỘNG<br><i style="font-weight:normal">(Ký, ghi rõ họ tên)</i></th></tr>
+  <tr><td style="border:0;height:22mm;vertical-align:bottom">……………………………<br><i>Ngày nhận: …/…/20……</i></td><td style="border:0;vertical-align:bottom"><b>${esc(val('u_ten'))}</b></td></tr></table>
+  <h5>IV. PHẦN XỬ LÝ CỦA PHÒNG HÀNH CHÍNH NHÂN SỰ <i style="font-weight:normal">(NLĐ không ghi mục này)</i></h5>
+  <p>- Kết quả đối chiếu thông tin NPT với dữ liệu cơ quan thuế: ☐ Khớp &nbsp; ☐ Không khớp (lý do: ……………)</p>
+  <p>- Áp dụng giảm trừ gia cảnh cho NPT từ kỳ lương tháng ……/20…… ; số NPT được giảm trừ: …… người.</p>
+  <p>- Ghi chú: ……………………………………………………………………………………</p>
+  <p style="font-size:11pt"><i>Căn cứ: Luật Thuế thu nhập cá nhân hiện hành; Nghị định số 253/2026/NĐ-CP; Thông tư số 87/2026/TT-BTC; Thông tư số 90/2026/TT-BTC của Bộ Tài chính.</i></p>`;
+}
+function docList() {
+  const k = S.kase;
+  let h = `<div class="tt" style="margin-top:0">DANH SÁCH HỒ SƠ CẦN CHUẨN BỊ</div>
+  <p style="text-align:center"><i>Trường hợp ${k}: ${CASES[k - 1].t}</i></p>
+  <p>Người lao động: <b>${esc(val('u_ten'))}</b> · Mã NV: <b>${esc(val('u_manv'))}</b> · Bộ phận: ${esc(val('u_bp'))} · ĐT: ${esc(val('u_dt'))}</p>
+  <p><i>Tất cả giấy tờ chứng minh là <b>bản chụp</b> (photo hoặc ảnh chụp rõ nét, đủ các mặt có thông tin).</i></p>`;
+  checklist().forEach(g => { h += `<h5>${esc(g.h)}</h5>` + g.items.map(x => `<p style="padding-left:8mm;text-indent:-6mm"><span class="ck">☐</span> ${esc(x)}</p>`).join(''); });
+  h += `<h5>Nộp hồ sơ</h5>
+  <p style="padding-left:8mm;text-indent:-6mm">• Nộp cho <b>Phòng Hành chính Nhân sự</b>. Hồ sơ hợp lệ nhận đến <b>ngày 20</b> hằng tháng được áp dụng từ kỳ lương tháng đó; nhận sau ngày 20 áp dụng từ kỳ lương tháng sau.</p>
+  ${k === 6 ? '<p style="padding-left:8mm;text-indent:-6mm">• Bạn tự lưu giữ hồ sơ chứng minh người phụ thuộc và xuất trình khi cơ quan thuế hoặc Công ty yêu cầu. Khi tăng, giảm, thay đổi người phụ thuộc với cơ quan thuế, báo P.HCNS bằng phiếu này trong <b>05 ngày làm việc</b>.</p>' : ''}
+  ${k === 5 ? '<p style="padding-left:8mm;text-indent:-6mm">• Người đang đăng ký giảm trừ cho người phụ thuộc phải <b>báo giảm trước</b>; bạn chỉ được tính giảm trừ <b>từ tháng sau</b> tháng kết thúc của họ.</p>' : ''}
+  ${k === 4 ? '<p style="padding-left:8mm;text-indent:-6mm">• Báo giảm trong <b>05 ngày làm việc</b> kể từ khi người phụ thuộc không còn đủ điều kiện.</p>' : ''}
+  ${[1, 2, 5, 6].includes(k) ? '<p style="padding-left:8mm;text-indent:-6mm">• Thời hạn đăng ký người phụ thuộc: trước ngày <b>31/12</b> của năm tính thuế.</p>' : ''}
+  ${k === 6 ? '' : '<p style="padding-left:8mm;text-indent:-6mm">• Không tự đăng ký trùng trên eTax Mobile/VNeID cho người phụ thuộc đã ủy quyền Công ty.</p>'}
+  <p style="padding-left:8mm;text-indent:-6mm">• Bạn chịu trách nhiệm về tính chính xác của thông tin kê khai (khoản 6 Điều 4 Thông tư 87/2026/TT-BTC).</p>
+  <table style="margin-top:14px"><tr><th style="width:50%">PHẦN P.HCNS TIẾP NHẬN</th><th>NGƯỜI NỘP</th></tr><tr><td class="l" style="height:28mm">Ngày nhận: ……/……/20……<br>Kết quả kiểm tra: ☐ Đủ  ☐ Bổ sung: ……………<br>Người nhận (ký):</td><td>(Ký, ghi rõ họ tên)</td></tr></table>`;
+  return h;
+}
+function buildDocs() {
+  DOCS = S.kase === 6 ? [{ t: 'Phiếu khai báo thông tin NPT', f: 'Phieu_khai_bao_NPT', h: docPhieu() }] : [{ t: 'Giấy ủy quyền 41/UQ-ĐKT', f: 'Giay_uy_quyen_41-UQ-DKT', h: doc41() }];
+  if (has07()) DOCS.push({ t: 'Bảng kê 07/XN-NPT-TNCN', f: 'Bang_ke_07-XN-NPT-TNCN', h: doc07() });
+  DOCS.push({ t: 'Danh sách hồ sơ cần chuẩn bị', f: 'Danh_sach_ho_so_NPT', h: docList() });
+  document.getElementById('papers').innerHTML = DOCS.map((d, i) => `<div class="paper" id="doc${i}">${d.h}</div>`).join('');
+  curDoc = -1; showDoc(-1);
+}
+function showDoc(i) {
+  curDoc = i;
+  document.getElementById('docTabs').innerHTML = `<button class="${i === -1 ? 'on' : ''}" onclick="showDoc(-1)">Tất cả (${DOCS.length})</button>` + DOCS.map((d, j) => `<button class="${i === j ? 'on' : ''}" onclick="showDoc(${j})">${d.t}</button>`).join('');
+  DOCS.forEach((d, j) => document.getElementById('doc' + j).classList.toggle('hidden', i !== -1 && i !== j));
+}
+function printDoc() { window.print(); }
+function downloadWord() {
+  const list = curDoc === -1 ? DOCS : [DOCS[curDoc]];
+  const css = `body{font-family:"Times New Roman";font-size:13pt;line-height:1.35}.mau{border:1px solid #000;padding:3px 8px;font-size:11pt;text-align:center;width:250pt;margin-left:auto}.qh,.tn{text-align:center;font-weight:bold}.tt{text-align:center;font-weight:bold;font-size:14pt;margin:14pt 0 10pt}p{margin:3pt 0;text-align:justify}table{border-collapse:collapse;width:100%;font-size:11pt}th,td{border:1px solid #000;padding:3pt;text-align:center;vertical-align:top}td.l{text-align:left}.sign{text-align:right}.sign div{display:inline-block;text-align:center;width:240pt;margin-left:auto}h5{font-size:13pt;margin:8pt 0 3pt}.dots{color:#555}`;
+  const body = list.map((d, i) => d.h.replace('<div class="sign">', '<div class="sign" align="right">') + (i < list.length - 1 ? '<br style="page-break-before:always" clear="all">' : '')).join('');
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>@page{size:21cm 29.7cm;margin:1.6cm 1.4cm 1.6cm 2cm}${css}</style></head><body>${body}</body></html>`;
+  const blob = new Blob(['﻿', html], { type: 'application/msword' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  const ten = (val('u_ten') || 'NLD').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\s+/g, '_');
+  a.download = (curDoc === -1 ? 'Ho_so_NPT' : list[0].f) + '_' + ten + '.doc'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ================== ĐIỀU HƯỚNG ================== */
+function go(n) {
+  if (n === 2 && !S.kase) { (window.alertSafe||alert)('Vui lòng chọn một trường hợp.'); return; }
+  if (n === 3 && step === 2) { if (!Object.values(S.qty).some(q => q > 0)) { (window.alertSafe||alert)('Vui lòng chọn ít nhất một người phụ thuộc.'); return; } syncNpts(); drawNpts(); }
+  if (n === 4) { if (!validate()) return; buildDocs(); }
+  if (n === 2) drawTypes();
+  step = n;
+  ['s1', 's2', 's3', 's4'].forEach((id, i) => document.getElementById(id).classList.toggle('hidden', i + 1 !== n));
+  document.querySelectorAll('#stepbar div').forEach((d, i) => { d.className = i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''; });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ================== FILE DỮ LIỆU (NLĐ) ================== */
+const unacc = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+function dataName() { return 'NPT_' + (unacc(val('u_manv')) || 'MaNV').replace(/[^\w-]/g, '') + '_' + (unacc(val('u_ten')) || 'NLD').replace(/\s+/g, '_').replace(/[^\w-]/g, '') + '.json'; }
+const USERF = ['ten', 'mst', 'manv', 'bp', 'dt', 'email', 'noicap', 'noio', 'diadanh', 'ngay', 'cd', 'ht', 'loai'];
+function makeRecord() {
+  const u = {}; USERF.forEach(k => u[k] = val('u_' + k)); u.tk20 = document.getElementById('u_tk20').checked;
+  return { app: 'BPC-NPT', ver: 1, id: 'R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), xuat: new Date().toLocaleString('vi-VN'),
+    kase: S.kase, kaseTen: CASES[S.kase - 1].t, u, npts: S.npts.map(n => Object.assign(JSON.parse(JSON.stringify(n)), { canhbao: ageWarn(n).replace(/<[^>]+>/g, '') })), checklist: checklist().slice(1) };
+}
+let lastRec = null;
+function downloadData() {
+  lastRec = lastRec && lastRec._sig === sig() ? lastRec : Object.assign(makeRecord(), { _sig: sig() });
+  const { _sig, ...rec } = lastRec;
+  saveBlob(new Blob([JSON.stringify(rec, null, 1)], { type: 'application/json' }), dataName());
+  document.getElementById('dataMsg').textContent = '✓ Đã tải ' + dataName();
+}
+const sig = () => JSON.stringify([S, USERF.map(k => val('u_' + k))]);
+function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+/* ================== TỔNG HỢP P.HCNS ================== */
+let ADM = [];
+const STT = ['Chưa kiểm tra', 'Đủ', 'Thiếu – chờ bổ sung', 'Không hợp lệ'];
+function toggleAdmin() {
+  const on = document.getElementById('s5').classList.contains('hidden');
+  document.getElementById('s5').classList.toggle('hidden', !on);
+  ['stepbar', 's1', 's2', 's3', 's4'].forEach((id, i) => document.getElementById(id).classList.toggle('hidden', on || (i > 0 && i !== step)));
+  document.getElementById('admBtn').textContent = on ? '← Về trang kê khai' : 'Dành cho P.HCNS: Tổng hợp hồ sơ';
+  if (on) drawAdm();
+}
+function addRecs(list, fname, msgs) {
+  list.forEach(r => {
+    if (!r || r.app !== 'BPC-NPT' || !r.u || !Array.isArray(r.npts)) { msgs.push('✕ ' + fname + ': không phải file dữ liệu của phần mềm'); return; }
+    r.nhan = r.nhan || new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }); r.tt = r.tt || STT[0]; r.gc = r.gc || '';
+    const j = ADM.findIndex(x => x.id === r.id);
+    if (j >= 0) { ADM[j] = Object.assign(r, { tt: ADM[j].tt, gc: ADM[j].gc, nhan: ADM[j].nhan }); msgs.push('↻ ' + fname + ': đã có, cập nhật lại'); }
+    else {
+      if (ADM.some(x => x.u.manv === r.u.manv && x.kase === r.kase)) msgs.push('⚠ ' + fname + ': NLĐ mã ' + r.u.manv + ' đã có hồ sơ cùng trường hợp – kiểm tra trùng');
+      ADM.push(r); msgs.push('✓ ' + fname);
+    }
+  });
+}
+async function importFiles(files) {
+  const msgs = [];
+  for (const f of files) {
+    try { const d = JSON.parse(await f.text()); addRecs(Array.isArray(d) ? d : [d], f.name, msgs); }
+    catch (e) { msgs.push('✕ ' + f.name + ': không đọc được'); }
+  }
+  document.getElementById('impMsg').innerHTML = `<div class="note">${msgs.map(esc).join('<br>')}</div>`;
+  drawAdm();
+}
+function drawAdm() {
+  const nN = ADM.reduce((a, r) => a + r.npts.length, 0), cnt = t => ADM.filter(r => r.tt === t).length;
+  document.getElementById('kpi').innerHTML = `<div><b>${ADM.length}</b>hồ sơ</div><div><b>${nN}</b>người phụ thuộc</div><div><b>${cnt('Đủ')}</b>đủ</div><div><b>${cnt('Thiếu – chờ bổ sung')}</b>chờ bổ sung</div><div><b>${cnt('Chưa kiểm tra')}</b>chưa kiểm tra</div>`;
+  if (!ADM.length) { document.getElementById('admTbl').innerHTML = '<p class="sub" style="padding:14px">Chưa có hồ sơ nào. Chọn file dữ liệu ở trên.</p>'; return; }
+  document.getElementById('admTbl').innerHTML = `<table class="adm"><tr><th>#</th><th>Mã NV</th><th>Họ tên NLĐ</th><th>Bộ phận</th><th>Trường hợp</th><th>Người phụ thuộc</th><th style="width:105px">Ngày nhận</th><th style="width:150px">Tình trạng</th><th style="width:170px">Ghi chú</th><th></th></tr>` +
+    ADM.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.u.manv)}</td><td>${esc(r.u.ten)}<br><small>${esc(r.u.dt)}</small></td><td>${esc(r.u.bp)}</td><td>TH${r.kase}: ${esc(r.kaseTen)}</td>
+    <td>${r.npts.map(n => esc(n.ten) + ' <small>(' + esc(TYPE[n.type]?.l || n.type) + ')</small>').join('<br>')}</td>
+    <td><input value="${esc(r.nhan)}" onchange="ADM[${i}].nhan=this.value"></td>
+    <td><select onchange="ADM[${i}].tt=this.value;drawAdm()" class="${r.tt === 'Đủ' ? 'st-du' : /Thiếu|Không/.test(r.tt) ? 'st-thieu' : ''}">${STT.map(t => `<option ${t === r.tt ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
+    <td><input value="${esc(r.gc)}" onchange="ADM[${i}].gc=this.value" placeholder="VD: thiếu giấy khai sinh"></td>
+    <td><button class="sec mini" onclick="if(confirmBox('Xóa hồ sơ của ${esc(r.u.ten)}?')){ADM.splice(${i},1);drawAdm()}">✕</button></td></tr>`).join('') + `</table>`;
+}
+const confirmBox = m => { try { return confirm(m); } catch (e) { return true; } };
+function clearAdm() { if (ADM.length && confirmBox('Xóa toàn bộ danh sách đang tổng hợp?')) { ADM = []; document.getElementById('impMsg').innerHTML = ''; drawAdm(); } }
+function saveSession() { if (!ADM.length) return; saveBlob(new Blob([JSON.stringify(ADM, null, 1)], { type: 'application/json' }), 'Tong_hop_NPT_' + new Date().toLocaleDateString('vi-VN').replace(/\//g, '-') + '.json'); }
+
+function nptRow(r, n) {
+  const dk = [n.hoc && 'Con ≥18 tuổi đang đi học', n.kt18 && 'Con ≥18 tuổi khuyết tật/mất NLHVDS', n.knld && 'Không có khả năng lao động'].filter(Boolean).join('; ');
+  const td = r.kase === 3 ? (n.changes || []).filter(c => c.ct).map(c => `${c.ct}: ${c.cu || '(trống)'} → ${c.moi}`).join('; ') : '';
+  return { dk, td, ld: n.lydo === 'Lý do khác' ? n.lydokhac : (n.lydo || '') };
+}
+function exportXlsx() {
+  if (!ADM.length) { document.getElementById('impMsg').innerHTML = '<div class="warn">Chưa có hồ sơ để xuất.</div>'; return; }
+  const H1 = ['STT', 'Mã NV', 'Họ tên NLĐ', 'MST NLĐ', 'Bộ phận', 'Điện thoại', 'Email', 'Trường hợp', 'Họ tên NPT', 'Ngày sinh NPT', 'Quốc tịch', 'Số định danh / Hộ chiếu', 'MST NPT', 'Quan hệ', 'Loại NPT', 'Điều kiện bổ sung', 'Cảnh báo điều kiện', 'Bắt đầu giảm trừ', 'Kết thúc giảm trừ', 'Nội dung thay đổi (TH3)', 'Lý do giảm (TH4)', 'Công ty cũ (TH2)', 'Tự đăng ký với CQT (TH6)', 'Ngày NLĐ lập', 'Ngày P.HCNS nhận', 'Tình trạng hồ sơ', 'Ghi chú', 'Mã hồ sơ'];
+  const R1 = []; let k = 0;
+  ADM.forEach(r => r.npts.forEach(n => { const x = nptRow(r, n);
+    R1.push([++k, r.u.manv, r.u.ten, r.u.mst, r.u.bp, r.u.dt, r.u.email, 'TH' + r.kase + ' – ' + r.kaseTen, n.ten, n.ns, [1, 5, 6].includes(r.kase) ? (isNN(n) ? (n.quoctich || 'Nước ngoài') : 'Việt Nam') : '', n.sdd || n.hc_so || '', n.mst || '', n.rel, TYPE[n.type]?.l || n.type, x.dk, n.canhbao || '', n.bd || '', n.kt || '', x.td, x.ld, n.ctycu || '', r.kase === 6 ? [r.u.ht, r.u.loai].filter(Boolean).join(' – ') : '', r.u.ngay ? r.u.ngay.split('-').reverse().join('/') : '', r.nhan, r.tt, r.gc, r.id]); }));
+  const H2 = ['STT', 'Họ tên NLĐ (người nộp thuế)', 'MST NLĐ', 'Loại hồ sơ', 'Họ tên NPT', 'Ngày sinh NPT', 'Quốc tịch', 'Số định danh cá nhân NPT', 'Hộ chiếu (số – ngày cấp – nơi cấp)', 'MST NPT', 'Quan hệ với NNT', 'Bắt đầu giảm trừ', 'Kết thúc giảm trừ', 'Chỉ tiêu thay đổi', 'Thông tin cũ', 'Thông tin mới', 'Tình trạng hồ sơ'];
+  const R2 = []; k = 0;
+  ADM.forEach(r => r.npts.forEach(n => {
+    if (r.kase === 6) return;
+    if ([1, 5].includes(r.kase)) R2.push([++k, r.u.ten, r.u.mst, r.kase === 5 ? 'Đăng ký giảm trừ NPT chuyển từ người khác (TH5)' : 'Đăng ký thuế NPT', n.ten, n.ns, isNN(n) ? (n.quoctich || 'Nước ngoài') : 'Việt Nam', n.sdd || '', isNN(n) ? [n.hc_so, n.hc_ngay, n.hc_noi].filter(Boolean).join(' – ') : '', n.mst || '', n.rel, n.bd || '', n.kt || '', '', '', '', r.tt]);
+    else {
+      const rows = r.kase === 2 ? [['Tổ chức trả thu nhập nơi đăng ký giảm trừ', n.ctycu || '', CTY.ten + ' – MST ' + CTY.mst + (n.bd ? ' (từ ' + n.bd + ')' : '')]]
+        : r.kase === 3 ? (n.changes || []).filter(c => c.ct).map(c => [c.ct, c.cu || '', c.moi || '']) : [['Thời điểm kết thúc tính giảm trừ', '', n.kt || '']];
+      rows.forEach(c => R2.push([++k, r.u.ten, r.u.mst, 'Thay đổi thông tin (TH' + r.kase + ')', n.ten, n.ns || '', '', '', '', n.mst || '', n.rel || '', r.kase === 2 ? (n.bd || '') : '', r.kase === 4 ? (n.kt || '') : '', c[0], c[1], c[2], r.tt]));
+    }
+  }));
+  const H3 = ['STT', 'Mã NV', 'Họ tên NLĐ', 'Bộ phận', 'Điện thoại', 'Email', 'Trường hợp', 'Tình trạng', 'Ghi chú của P.HCNS', 'Danh mục hồ sơ phải nộp'];
+  const R3 = ADM.filter(r => r.tt !== 'Đủ').map((r, i) => [i + 1, r.u.manv, r.u.ten, r.u.bp, r.u.dt, r.u.email, 'TH' + r.kase + ' – ' + r.kaseTen, r.tt, r.gc, (r.checklist || []).map(g => g.h + ': ' + g.items.join('; ')).join(' | ')]);
+  const blob = XLSX([
+    { name: 'So_theo_doi_NPT', head: H1, rows: R1, w: [5, 10, 22, 14, 18, 12, 20, 26, 22, 12, 11, 16, 13, 12, 18, 22, 40, 10, 10, 34, 26, 26, 24, 11, 11, 16, 24, 12] },
+    { name: 'Du_lieu_ke_khai_CQT', head: H2, rows: R2, w: [5, 22, 14, 22, 22, 12, 11, 16, 24, 13, 12, 10, 10, 26, 24, 30, 16] },
+    { name: 'Ho_so_chua_du', head: H3, rows: R3, w: [5, 10, 22, 18, 12, 20, 26, 18, 28, 90] },
+  ]);
+  saveBlob(blob, 'Tong_hop_NPT_' + new Date().toLocaleDateString('vi-VN').replace(/\//g, '-') + '.xlsx');
+}
+
+/* ---- tạo file .xlsx (không cần thư viện) ---- */
+function XLSX(sheets) {
+  const x = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+  const col = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const cell = (v, r, c, st) => typeof v === 'number' ? `<c r="${col(c)}${r}" s="${st}"><v>${v}</v></c>` : `<c r="${col(c)}${r}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  const files = {
+    '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`,
+    '_rels/.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${x(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Times New Roman"/></font><font><b/><sz val="11"/><name val="Times New Roman"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF6DADA"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+  };
+  sheets.forEach((s, i) => {
+    const rows = [`<row r="1">${s.head.map((h, c) => cell(h, 1, c, 1)).join('')}</row>`].concat(s.rows.map((r, j) => `<row r="${j + 2}">${r.map((v, c) => cell(v, j + 2, c, 2)).join('')}</row>`));
+    files[`xl/worksheets/sheet${i + 1}.xml`] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s.w.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData><autoFilter ref="A1:${col(s.head.length - 1)}${Math.max(1, s.rows.length + 1)}"/></worksheet>`;
+  });
+  return new Blob([zip(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function zip(files) {
+  const enc = new TextEncoder(), T = zip.t || (zip.t = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }));
+  const crc = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const parts = [], cen = []; let off = 0;
+  for (const [name, txt] of Object.entries(files)) {
+    const nb = enc.encode(name), db = enc.encode(txt), c = crc(db);
+    const lh = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, 0, 2], [12, 0x21, 2], [14, c, 4], [18, db.length, 4], [22, db.length, 4], [26, nb.length, 2], [28, 0, 2]].forEach(([o, v, l]) => l === 4 ? lh.setUint32(o, v, true) : lh.setUint16(o, v, true));
+    const ch = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, 0, 2], [14, 0x21, 2], [16, c, 4], [20, db.length, 4], [24, db.length, 4], [28, nb.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]].forEach(([o, v, l]) => l === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
+    parts.push(new Uint8Array(lh.buffer), nb, db); cen.push(new Uint8Array(ch.buffer), nb);
+    off += 30 + nb.length + db.length;
+  }
+  const cs = cen.reduce((a, b) => a + b.length, 0), end = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, Object.keys(files).length, 2], [10, Object.keys(files).length, 2], [12, cs, 4], [16, off, 4], [20, 0, 2]].forEach(([o, v, l]) => l === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+  return new Blob([...parts, ...cen, new Uint8Array(end.buffer)]);
+}
+const fi = document.getElementById('impFile'), dr = document.getElementById('drop');
+fi.addEventListener('change', () => { importFiles([...fi.files]); fi.value = ''; });
+dr.addEventListener('dragover', e => { e.preventDefault(); dr.classList.add('over'); });
+dr.addEventListener('dragleave', () => dr.classList.remove('over'));
+dr.addEventListener('drop', e => { e.preventDefault(); dr.classList.remove('over'); importFiles([...e.dataTransfer.files]); });
+
+function resetAll() { if (confirmBox('Xóa toàn bộ thông tin đã nhập để làm hồ sơ mới?')) location.reload(); }
+document.getElementById('nojs').remove();
+document.getElementById('u_ngay').valueAsDate = new Date();
+drawCases(); go(1);
+</script>
+</body>
+</html>
