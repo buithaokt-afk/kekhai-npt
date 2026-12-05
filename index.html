@@ -173,8 +173,7 @@ button{font:inherit;font-weight:600;border-radius:9px;padding:10px 18px;cursor:p
       <h2>Hồ sơ của bạn đã sẵn sàng</h2>
       <p class="sub">Kiểm tra lại nội dung, sau đó <b>In / Lưu PDF</b> hoặc <b>Tải file Word</b>. In ra, <b>ký và ghi rõ họ tên</b>, kèm bản chụp giấy tờ theo danh sách, nộp cho P.HCNS <b>trước ngày 20</b> hằng tháng.</p>
       <div class="tabs" id="docTabs"></div>
-      <div class="big"><b>⬇ Bước cuối – gửi dữ liệu cho P.HCNS:</b> bấm nút dưới đây để tải <b>file dữ liệu</b> (đuôi .json), gửi file này cho P.HCNS cùng hồ sơ (qua email hoặc thư mục chung). P.HCNS dùng file để tổng hợp, bạn không phải nhập lại.<br>
-        <button class="pri" style="margin-top:10px" onclick="downloadData()">⬇ Tải file dữ liệu gửi P.HCNS</button> <span id="dataMsg" style="font-size:13px;color:#1E7A46"></span></div>
+      <div class="big" id="sendBox"></div>
       <div class="btns" style="justify-content:flex-start">
         <button class="pri" onclick="printDoc()">🖨 In / Lưu PDF</button>
         <button class="sec" onclick="downloadWord()">⬇ Tải file Word</button>
@@ -207,6 +206,9 @@ button{font:inherit;font-weight:600;border-radius:9px;padding:10px 18px;cursor:p
 
 <script>
 /* ================== CẤU HÌNH ================== */
+/* Dán đường link Ứng dụng web Google Apps Script (kết thúc bằng /exec) vào giữa hai dấu nháy. Để trống = không gửi lên Google Trang tính. */
+const GUI_URL = '';
+const GUI_TOKEN = 'BPC-NPT-2026';
 const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCADIAMgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD7LooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACg0fjUFzdWtsoa4uIoQeAXcLn86aVxXS3JqQcVkp4k0B7+WwTV7J7qGMSSRLMCyKehPtXF6v8cfhxpmoS2U2tPLJEdrNb27yJn/eUYNOFOdRuMVdoidWEEnJ2R6WKK8Z1r9ozwDZwLJYf2jqTlsGOO3MZA9cvgVkn9p/wv/0Lus/nF/8AFV0LA4h/YZi8ZRT+I98zQa8CP7UXhcf8y7rX5xf/ABVaOiftJ+ArwSf2hFqellSNokg8zf8A98Zx+NJ4LEL7LKWKpP7R7ZxRXmOjfHb4ZaneG2TxCLYhC2+7haFOO25gBn2rsND8YeFtbt3uNK8QabdxRvsZo7hSA2M46+hrKVGpD4kzWNSMtmb9FIGBGQQaWsy7hRRmigAooooAKKKKACiijNACdqKK53xn4y8N+ELFrzX9VgtVAJWMtmRzgnCqOSeDRGLk7ITkkrs6KormeC2jMtxNHDGOrOwUD8TXzP44/abldGt/B+keUwYj7VejIIDcEID3GepBFeI+K/GnijxXdSz65rN1ciQ8w7yIgASQAg44z9a9TD5TWqay0RwVsxp09tT7B8W/Gz4f+H2eI6uNQuVDDybNfM+ZTgqSOFOfWvLvEn7Td3L5sXh3w6kStHiOa8lyyP6lV4I/GvnRFqdF9K9ejk9CHxank1s0qy20PQ9Z+NPxG1Sd3/t42SOmwxWsSonueQTn8a4rUNU1bUkRNR1S+vFQ5Vbi4aQA+o3Gq6JUgT2r0IYalTXuxSPOniak92z1v4MLDpfw48T6veQmONlZFm2ZLDYRgfiRXjZSvbEE2ifs8sGVJf7QfjBxtWRv58V42Y68PI17SviK3eVvuPUzWXJSo0+yv95UZPao2X2q46VC619HY8iMiowNRsOasuKhYVLR005kDDtUTirDConHFYyinuehSmdT4X+J3jvw5c+dpviW/ILIXiuJTMjhTkKQ+cDqDjFe6+Av2obWeSO08ZaQbUbFBvLPLqWwdzFOoBOMAZ6+1fLZ4NIRXHWwNGrurHZCtKPU/SzQ9W03W9Oi1HSb2C9tZQCksThlNX6/PP4ZfEXxL4A1NbnRrxjaNKslzZOcxTgAjB9Dg9R6DrjFfevhLX9M8T+HrPXdIuBcWV2m6NwMd8EEdiCCCPUV87jMFLDPujupVlUXmbFFFFcZuFFFBoAQ1Q1vVdO0XTptR1W8hs7WFS7ySuAAAMn69OlYXxN8daL4B8OSaxrEwLHK29sp/eTvjhVH8z0Ar4l+KvxL8RfEPU0uNWlWC0hBEFnCT5ceepP94+59K7cJgZ4h32RhVrKC8z2/xz8d9d8UzyaJ8KdMu5HRGae8aLMmwgDKKfu4Zup9B614xq3g34k6vfyX+q6LrF5dSElpZgWJySe54GSeBxXbfsqWcIfxBqu1muYIo4UGeNrbmIx65RawtP8AGvxPvPEsUkL6oEmuwyWpgJjALfc5HTHFR9bqUcRUo4dRSha7luynQhOlCdS/vdjgNU02/wBJvnsdStJbW5jxujkXBFRoM17R+1GLM32ihFJvikmSuPuZHXvnPT8a5/QvhtZwaRb6p4z16LQY7sf6PCwzI3fJB6cZr2MJndOWEhXraOXRHj4rLpqvKnS1t1PPYxW5oHhzW9bjkk0nTLi8WJgrmJc7SelbPjjwP/YGn22s6bqMeqaPdsVhnRcEfX8jXovwSEOjfDTWNdknZQ7uTgfc2LgEfnRmGdRpYP2+H1baWphhMslUxPsauiSuecL4C8YD/mXr7/visa/sbrT7t7W9t5LedDhkkGCK6zQPHvjJ9as0bWbm4DToDGyghgTgjAFegfGvTrW78QeHBBGJNRluAhiA5eMEHn15rl/tjFYevGjiFFqSb06WRcsvoVqMqtFtcrS16mV8XFGmfDfw5pVpMwhYKXQkEsNmRn8Sa8hI+le8/FbQdL1bXbGTV9Wj0ixtrcxh2Ay7E5AUegHWvOviR4I/4RUWl1bXovLG7H7uRhhs4z09MUcOZjho0Y0pO05tv+mTneExDquol7sUkcQy1XkWvS/D/wAPrGXw7Br3iPX4dLs7oZhAGWOemc1F4m+HVpH4dm1/wzrker2duP3w24Yc84x6V6ss7wkavs29b2v0v6nJDLMRKnzpdL+Z5i61AwrtvAPg8eKl1R2u2tlsIBM21N5cc8AfhVnxf8Oz4c8KR6ldapFLqMs8aJZRYJVWBPPfPH606mbYWFb2Ll7xpSwFeVP2iWh52+KjavYdN+EVja6Nb3vjDxEmkTXUoSGJQpHPQEnv/KuK+Jngm78HanGvnLd6ddAtaXSkYkUdQcdxkVjRznCVqvs4S1/A71gK9KHNJHGPwab1r1nTfhNZ2ehQat438RxaElyB5UWAXBOThs+2OnSsH4n/AA4vfByQahBdJqOkXLYhuk7E5IDe5AyCOOtRTzjCVavsoy1e3b7zrlgq0IczWhwua+qP2HNYvrjSPEeiTS77OylgngU5JRpQ4cD2/dg49ST3r5XNfWv7Enh+ax8H6v4jmEiDVLlYYVKgK0cIb5wfdndf+AVWauPsNScNf2h9DUUUV8wekJxWb4k1ix8P6Bfa3qUnl2llA00rDrhRnAHcnoB3NaNfPf7bPiGax8HaP4chMqDVLlpZmUja0cIX5CO+WdG/4BWuHo+1qKHcicuWLZ85fFLxtqnjzxdda1qE0pgLstnAx4t4c/KgA4zjGT3NcvRRX2MIRpx5Y7I8qUnJ3Z9DfB2e58OfAjWNcSOO3uN889tJIoxJhFC/UbgRj1zWH4M+NfiSXxBa22sw211azyLGwhgIdMsPmAHU47Vd8G/ED4fWnw20/wAK6+Li+WKP9/GbUlC28uB15wSPyqxb+O/hFosq6lonh1jfw8xbbbYcnjgkkCvz+VCcqtf2uGlKUno+nke+6iUafJVSSWpF8QPCdnYfGPw47PJc2uq3QaSKeQuQRJlhk9F+YYHbFa/xQvfhvdeK5IvE51j7dbIsWIgwj29QR69evt7V5X4m8e6nrXjqDxQiJC9nIptITyEVTkZ9Se9d1qnjD4Z+L3ttT8T6dqFvqUaBHWDJDAc9R1Gc11Ty3E0lRlVjJ2Vvd3TOH63Rn7RQaV31I/F3iLwhF8NG8N+Hv7TCTTrND9qjbBAYbsMe3Haut0TUU8JfBCy1KPTop2kwZYZchXLOQSfwxXmfxF8YW/iy5sNL0jT1stOtD5duhABYk4B46DHb3rv/AI4yT6f4A0LS2lVHJjSeJT97ZH/IEUq+C93D4aSa558zTeplTxLTrV4tPljZMxIfi08UiyxeFNIjdTlWUYI/HFQ+B9S1Lxh8VLHUL6dFkhJlCgfKqKPugfjXnC12vwk13RPDuvTalrBnBWEpAYl3ck85H0r6XF5PQw+FqSw0Lzasup87RzKtWxMFXn7id30JPi7eT6p8Qry3CHdC620SA5z/AIE5rqvjZ5s9l4Z8PxwubxkDAe+AuPzrzltSivPGJ1S9uJPJe8855SuW2hsjj6AV0PxD8bpqnjKx1jR3cRWKr5LMu1ic5YH+Vck8BWjUw0acNIRbb87GlLF05RrynL4pK3pc2Ne8MeFvCWkW0Xiq/wBR1K8ePdDaQSFUQ98eg9/atzS303TPg3rOr+HrO5skuUYlLp/MPUJn6EGsjxN4x8AeI4bXUtYsdQl1C3iAW3Q7UJzkrnoRVH4g/EDRdd+H0OkWMctreb4y8CIRGijOVB7jpXiPDYzEezjVhK7l73Y92NfDUeeUJK3Lp3NH4O3TeHvhfr3iCWPYA7NDJtzuIUKPw3V5/wDDqeXX/ixpVxq7m8knuTJIZOcsFZh+RA/Ktabxhplr8Hl8K2U8r380mbgPDhApYsQDn1xXBaFq1zomt2mrWZHn2sgdQe/qPxGR+NevhstqTWJqyjaUtF8jjq4yEXRgpXjHc7P9ou8upviLcWsk8jQW8MQhjLfKmUBOB7k1X8Gza/4g8W+GPDuvPcx6ZDKhgheDamIkJGMjnO0A+ua6nUvGXwt8QahF4h17SL7+1FTa8AUtHJgYG7Bwf6cVwnjrx/qHiDxfa63ap9iTTyosYgc7FU5G71J7+3Fc+Ep16mHWG9jyuKer7+R3VJU41XW573e3+Zr/ALTGpy3fxCOnsu2HT7aOOMAnB3DeTjoD82PwFdTJFJD+ynt1AbZWVWgEx5INwCm3P+x0x2qjrHjT4X+MrSyvvF+n31vqsceyU2inB/4EOo9M9M1Mlhr/AMadTi8N+ErYaX4R0lQEnmQhMgbVJ9TjICjoM5rihRqyp0aEqfJyO7b/AEO+VSClOopX5lZI81+FvgnVPHni210bT4ZTCXVrydRxBDn5nJPGcZwO5r7+8NaNZeHtAsdE02Mx2llCsMSnrhRjJ9SepPcmsb4Y+BdE8AeHItH0iHLHDXNyw/eTv3Zj/IdAK6yu3G4x4iWmyOSjS9mvMWiiiuI3Er5t/bj0i+uNH8Oa3DFvs7KWeCdh1RpQhU/T92wz6kDvX0lWR4t0DTfFHh680HWLcXFldpskQnHfIIPYggEHsRW2GrexqqfYzqR54tH5uZpUUu6ovVjgV1vxM+HXiXwBqbW2s2bG0eVo7a9Qfup8AHI9Dg9D6HrjNclC5jlSQKrFSCAwyDj1FfXxqRqQ5oanluPK7M6i98CeILO8mtBFDcTQuI3WJ+hKyN/EBkARPk9Kp2/hrXZriG3j02bzplLJGSAwA65BOV6jGcZzxU2oeNNbvkMU7WwiMaxmNIQF2qxYfqzD6MR3pbbxdqqF3dbSeSSEQyySwBnlUFSpY9SRsXB7Yrjg8Zb3kjSrGg9iLR9DvtThjltRGxkuEto0LfM7tnAArVufBusWcdxLcrHFFCgcOwcLIvPKnb7HrisvS9fvLDTRYQw2jRC5W5y8ILl16c9cYJGPc1euPGOuXMFxBJcJ5c5+ZAnCqQAVX0BAGR3rScsbz+4lY4ZQw3L717mloPh2RPHGjaRc3ULC6licSQNuAUnjqBzxXcftI30MviXTrJN3m29sTJkcYc8Y/I1jfBy6l8RfFHT7i+tYStrbtsEUWxI9oJU8dDk1S+OGoSXvxJ1BHRV+yhIFx/EAM5/WvHXPXzmnGe8Itv5nRJRpZbNx2k/yOVVqeDxVVX96kD+9fXp2PmZQTJ80E1FvprPT5mSqSQ92qCRqGeoXbvmpNoxGuagc5NOkatvwp4M8T+KrqKDQ9HurkSHibYREBkAkueOM896xqVIQV5M6aVOUnZI5xuetT6Vpmo6xfx2Gl2U95cyEBYoULHkgdugyRyeK+ivA37Mk0irceMdX8pg4P2WyOcgHkM5HcY6YxXvngzwZ4b8IWItNA0qC0UABpAuZHOAMsx5J4FePiM2pw0p6s9rD4Ge8tD54+FH7Nk94i6j49kktYzho7C3k+dgV58xh90gkcD0PrX0zomladounQ6dpVlDaWsKhEjiUKAAMD6/Wr9FeDXxNSu7zZ6sKcYLQWiiisDQKKKKACg0UUAZ2t6Tput6dJp2rWMF5aygh4pUDA8e9fPHj79l61mlkuvBurm1XYxFndgupYAbVD9QCQck56+1fS9FbUcTUov3GROnGe5+enij4Y+PPDl15Oo+GtQILOEkt4jMjhTgsCmcD0zjiuSQ1+m5AIwRn1rB1vwd4W1u3S31bw9pt5FG+9Vkt1IDYIz0969WnnMkvfics8Insz87FPepFPNfcGs/Aj4Z6neC5fw+LUhQuy0maFOO+1TjPvWDrX7NfgO8EY0+bU9L253GOfzN//fecfhXVDOaL3TRx1Mvm9jyf9ly0l/tPWNTJQW8dusLMW5DFt35YBrzLxbeyXvirVLqWczs93JiQtncAxA5+gFfYXgL4N6L4Q03UbGz1XULhL/HmNMEyuARxge9ckP2X/Cw/5mLWfyi/+Jry8HiacMwq4iezSSOjE4ac8LTow3W58tK/vTw5FfXGjfs5eArOBo786jqTlsh5LgxlR6YTArY0z4FfDawvEuV0R5yn8FxcPIh+qk4New87orZM8xZTVZ8YeZV3TtL1bU0eTTtLvrxEOHaC3aQKfQ7QcV906T4A8F6Vdi707wxpdtOAVEiW6g4PUV0Fta21spW3t4oQTyI0C5/Kueee/wAsfvNoZN/NI+KtF+C3xH1SdI/7CNmjpvEt1KqJ9OMnP4V6D4b/AGZbuXypfEPiJYVaP95DaRZZH9NzcEfhX03RXDVzfET2djsp5XRhvqebeFfgn8PtAkWZNGW+uF2nzLtjJhlOQwB4Bz6V6HbW8FvEIreGOGMdERQAPwFTAUV586s6jvJ3O6FKEFaKFoooqDQKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Z';
 window.alertSafe = m => { try { alert(m); } catch (e) { console.log(m); } };
 const CTY = { ten: 'Công ty Cổ phần Dược phẩm Bến Tre', mst: '1300382591' };
@@ -610,7 +612,7 @@ function downloadWord() {
 function go(n) {
   if (n === 2 && !S.kase) { (window.alertSafe||alert)('Vui lòng chọn một trường hợp.'); return; }
   if (n === 3 && step === 2) { if (!Object.values(S.qty).some(q => q > 0)) { (window.alertSafe||alert)('Vui lòng chọn ít nhất một người phụ thuộc.'); return; } syncNpts(); drawNpts(); }
-  if (n === 4) { if (!validate()) return; buildDocs(); }
+  if (n === 4) { if (!validate()) return; buildDocs(); drawSendBox(); }
   if (n === 2) drawTypes();
   step = n;
   ['s1', 's2', 's3', 's4'].forEach((id, i) => document.getElementById(id).classList.toggle('hidden', i + 1 !== n));
@@ -629,6 +631,7 @@ function makeRecord() {
 }
 let lastRec = null;
 function downloadData() {
+  if (!GUI_URL && needConsent()) return;
   lastRec = lastRec && lastRec._sig === sig() ? lastRec : Object.assign(makeRecord(), { _sig: sig() });
   const { _sig, ...rec } = lastRec;
   saveBlob(new Blob([JSON.stringify(rec, null, 1)], { type: 'application/json' }), dataName());
@@ -636,6 +639,57 @@ function downloadData() {
 }
 const sig = () => JSON.stringify([S, USERF.map(k => val('u_' + k))]);
 function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+
+/* ================== GỬI LÊN GOOGLE TRANG TÍNH ================== */
+let sentId = null;
+function drawSendBox() {
+  const box = document.getElementById('sendBox');
+  const consent = `<div class="chk" style="margin:10px 0"><input type="checkbox" id="dongy"><span>Tôi đồng ý cho Công ty Cổ phần Dược phẩm Bến Tre thu thập, lưu trữ và xử lý thông tin cá nhân của tôi và người phụ thuộc nêu trên cho mục đích đăng ký thuế, tính, khấu trừ và quyết toán thuế thu nhập cá nhân.</span></div>`;
+  box.innerHTML = GUI_URL
+    ? `<b>📤 Bước cuối – gửi dữ liệu cho P.HCNS</b><br><span style="font-size:13.5px">Bấm <b>Gửi dữ liệu</b> để chuyển thông tin cho P.HCNS (không phải nộp file). Bạn vẫn in, ký và nộp hồ sơ giấy như danh sách.</span>${consent}
+      <button class="pri" onclick="sendData()" id="sendBtn">📤 Gửi dữ liệu cho P.HCNS</button> <span id="dataMsg" style="font-size:13.5px"></span>
+      <div style="margin-top:8px;font-size:12.5px">Không gửi được? <a href="#" onclick="downloadData();return false">Tải file dữ liệu dự phòng</a> và gửi qua email cho P.HCNS.</div>`
+    : `<b>⬇ Bước cuối – gửi dữ liệu cho P.HCNS:</b> bấm nút dưới đây để tải <b>file dữ liệu</b> (đuôi .json), gửi file này cho P.HCNS cùng hồ sơ (qua email hoặc thư mục chung). P.HCNS dùng file để tổng hợp, bạn không phải nhập lại.${consent}
+      <button class="pri" onclick="downloadData()">⬇ Tải file dữ liệu gửi P.HCNS</button> <span id="dataMsg" style="font-size:13px;color:#1E7A46"></span>`;
+}
+const safeCell = v => { const t = v == null ? '' : String(v); return /^[=+\-@]/.test(t) ? "'" + t : t; };
+function sheetPayload(rec) {
+  const r = Object.assign({}, rec, { nhan: '', tt: 'Chưa kiểm tra', gc: '' });
+  const T = tables([r]), now = new Date().toLocaleString('vi-VN');
+  const fix = rows => rows.map(row => [now].concat(row.slice(1)).map(safeCell));
+  return {
+    So_theo_doi_NPT: { head: ['Thời gian gửi'].concat(T.H1.slice(1)), rows: fix(T.R1) },
+    Du_lieu_ke_khai_CQT: { head: ['Thời gian gửi'].concat(T.H2.slice(1)), rows: fix(T.R2) },
+    Ho_so: { head: ['Thời gian gửi', 'Mã hồ sơ', 'Mã NV', 'Họ tên NLĐ', 'Bộ phận', 'Điện thoại', 'Email', 'Trường hợp', 'Số NPT', 'Có cảnh báo điều kiện', 'Danh mục hồ sơ phải nộp', 'Ngày P.HCNS nhận', 'Tình trạng hồ sơ', 'Ghi chú'],
+      rows: [[now, r.id, r.u.manv, r.u.ten, r.u.bp, r.u.dt, r.u.email, 'TH' + r.kase + ' – ' + r.kaseTen, String(r.npts.length), r.npts.some(n => n.canhbao) ? 'Có' : '', (r.checklist || []).map(g => g.h + ': ' + g.items.join('; ')).join(' | '), '', 'Chưa kiểm tra', ''].map(safeCell)] },
+  };
+}
+function needConsent() {
+  const c = document.getElementById('dongy');
+  if (c && !c.checked) { const m = document.getElementById('dataMsg'); m.style.color = '#b00'; m.textContent = 'Vui lòng tích ô đồng ý trước.'; return true; }
+  return false;
+}
+async function sendData() {
+  if (needConsent()) return;
+  lastRec = lastRec && lastRec._sig === sig() ? lastRec : Object.assign(makeRecord(), { _sig: sig() });
+  const { _sig, ...rec } = lastRec;
+  const msg = document.getElementById('dataMsg'), btn = document.getElementById('sendBtn');
+  if (sentId === rec.id) { msg.style.color = '#1E7A46'; msg.textContent = '✓ Hồ sơ này đã được gửi (mã ' + rec.id + ').'; return; }
+  const body = JSON.stringify({ token: GUI_TOKEN, id: rec.id, manv: rec.u.manv, kase: rec.kase, sheets: sheetPayload(rec) });
+  btn.disabled = true; msg.style.color = '#555'; msg.textContent = 'Đang gửi…';
+  try {
+    const res = await fetch(GUI_URL, { method: 'POST', body });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || 'lỗi');
+    sentId = rec.id; msg.style.color = '#1E7A46'; msg.innerHTML = '✓ <b>Đã gửi thành công.</b> Mã hồ sơ: ' + rec.id;
+  } catch (e) {
+    try {
+      await fetch(GUI_URL, { method: 'POST', mode: 'no-cors', body });
+      sentId = rec.id; msg.style.color = '#B45309'; msg.innerHTML = '✓ Đã gửi, nhưng chưa nhận được xác nhận từ máy chủ. Mã hồ sơ: ' + rec.id + '. Nếu P.HCNS báo chưa nhận, hãy tải file dữ liệu dự phòng.';
+    } catch (e2) { msg.style.color = '#b00'; msg.textContent = '✕ Không gửi được (kiểm tra kết nối mạng). Hãy thử lại hoặc tải file dữ liệu dự phòng.'; }
+  } finally { btn.disabled = false; }
+}
 
 /* ================== TỔNG HỢP P.HCNS ================== */
 let ADM = [];
@@ -689,28 +743,33 @@ function nptRow(r, n) {
   const td = r.kase === 3 ? (n.changes || []).filter(c => c.ct).map(c => `${c.ct}: ${c.cu || '(trống)'} → ${c.moi}`).join('; ') : '';
   return { dk, td, ld: n.lydo === 'Lý do khác' ? n.lydokhac : (n.lydo || '') };
 }
-function exportXlsx() {
-  if (!ADM.length) { document.getElementById('impMsg').innerHTML = '<div class="warn">Chưa có hồ sơ để xuất.</div>'; return; }
+function tables(LIST) {
+  const ADM = LIST;
   const H1 = ['STT', 'Mã NV', 'Họ tên NLĐ', 'MST NLĐ', 'Bộ phận', 'Điện thoại', 'Email', 'Trường hợp', 'Họ tên NPT', 'Ngày sinh NPT', 'Quốc tịch', 'Số định danh / Hộ chiếu', 'MST NPT', 'Quan hệ', 'Loại NPT', 'Điều kiện bổ sung', 'Cảnh báo điều kiện', 'Bắt đầu giảm trừ', 'Kết thúc giảm trừ', 'Nội dung thay đổi (TH3)', 'Lý do giảm (TH4)', 'Công ty cũ (TH2)', 'Tự đăng ký với CQT (TH6)', 'Ngày NLĐ lập', 'Ngày P.HCNS nhận', 'Tình trạng hồ sơ', 'Ghi chú', 'Mã hồ sơ'];
   const R1 = []; let k = 0;
   ADM.forEach(r => r.npts.forEach(n => { const x = nptRow(r, n);
     R1.push([++k, r.u.manv, r.u.ten, r.u.mst, r.u.bp, r.u.dt, r.u.email, 'TH' + r.kase + ' – ' + r.kaseTen, n.ten, n.ns, [1, 5, 6].includes(r.kase) ? (isNN(n) ? (n.quoctich || 'Nước ngoài') : 'Việt Nam') : '', n.sdd || n.hc_so || '', n.mst || '', n.rel, TYPE[n.type]?.l || n.type, x.dk, n.canhbao || '', n.bd || '', n.kt || '', x.td, x.ld, n.ctycu || '', r.kase === 6 ? [r.u.ht, r.u.loai].filter(Boolean).join(' – ') : '', r.u.ngay ? r.u.ngay.split('-').reverse().join('/') : '', r.nhan, r.tt, r.gc, r.id]); }));
-  const H2 = ['STT', 'Họ tên NLĐ (người nộp thuế)', 'MST NLĐ', 'Loại hồ sơ', 'Họ tên NPT', 'Ngày sinh NPT', 'Quốc tịch', 'Số định danh cá nhân NPT', 'Hộ chiếu (số – ngày cấp – nơi cấp)', 'MST NPT', 'Quan hệ với NNT', 'Bắt đầu giảm trừ', 'Kết thúc giảm trừ', 'Chỉ tiêu thay đổi', 'Thông tin cũ', 'Thông tin mới', 'Tình trạng hồ sơ'];
+  const H2 = ['STT', 'Họ tên NLĐ (người nộp thuế)', 'MST NLĐ', 'Loại hồ sơ', 'Họ tên NPT', 'Ngày sinh NPT', 'Quốc tịch', 'Số định danh cá nhân NPT', 'Hộ chiếu (số – ngày cấp – nơi cấp)', 'MST NPT', 'Quan hệ với NNT', 'Bắt đầu giảm trừ', 'Kết thúc giảm trừ', 'Chỉ tiêu thay đổi', 'Thông tin cũ', 'Thông tin mới', 'Tình trạng hồ sơ', 'Mã hồ sơ'];
   const R2 = []; k = 0;
   ADM.forEach(r => r.npts.forEach(n => {
     if (r.kase === 6) return;
-    if ([1, 5].includes(r.kase)) R2.push([++k, r.u.ten, r.u.mst, r.kase === 5 ? 'Đăng ký giảm trừ NPT chuyển từ người khác (TH5)' : 'Đăng ký thuế NPT', n.ten, n.ns, isNN(n) ? (n.quoctich || 'Nước ngoài') : 'Việt Nam', n.sdd || '', isNN(n) ? [n.hc_so, n.hc_ngay, n.hc_noi].filter(Boolean).join(' – ') : '', n.mst || '', n.rel, n.bd || '', n.kt || '', '', '', '', r.tt]);
+    if ([1, 5].includes(r.kase)) R2.push([++k, r.u.ten, r.u.mst, r.kase === 5 ? 'Đăng ký giảm trừ NPT chuyển từ người khác (TH5)' : 'Đăng ký thuế NPT', n.ten, n.ns, isNN(n) ? (n.quoctich || 'Nước ngoài') : 'Việt Nam', n.sdd || '', isNN(n) ? [n.hc_so, n.hc_ngay, n.hc_noi].filter(Boolean).join(' – ') : '', n.mst || '', n.rel, n.bd || '', n.kt || '', '', '', '', r.tt, r.id]);
     else {
       const rows = r.kase === 2 ? [['Tổ chức trả thu nhập nơi đăng ký giảm trừ', n.ctycu || '', CTY.ten + ' – MST ' + CTY.mst + (n.bd ? ' (từ ' + n.bd + ')' : '')]]
         : r.kase === 3 ? (n.changes || []).filter(c => c.ct).map(c => [c.ct, c.cu || '', c.moi || '']) : [['Thời điểm kết thúc tính giảm trừ', '', n.kt || '']];
-      rows.forEach(c => R2.push([++k, r.u.ten, r.u.mst, 'Thay đổi thông tin (TH' + r.kase + ')', n.ten, n.ns || '', '', '', '', n.mst || '', n.rel || '', r.kase === 2 ? (n.bd || '') : '', r.kase === 4 ? (n.kt || '') : '', c[0], c[1], c[2], r.tt]));
+      rows.forEach(c => R2.push([++k, r.u.ten, r.u.mst, 'Thay đổi thông tin (TH' + r.kase + ')', n.ten, n.ns || '', '', '', '', n.mst || '', n.rel || '', r.kase === 2 ? (n.bd || '') : '', r.kase === 4 ? (n.kt || '') : '', c[0], c[1], c[2], r.tt, r.id]));
     }
   }));
   const H3 = ['STT', 'Mã NV', 'Họ tên NLĐ', 'Bộ phận', 'Điện thoại', 'Email', 'Trường hợp', 'Tình trạng', 'Ghi chú của P.HCNS', 'Danh mục hồ sơ phải nộp'];
   const R3 = ADM.filter(r => r.tt !== 'Đủ').map((r, i) => [i + 1, r.u.manv, r.u.ten, r.u.bp, r.u.dt, r.u.email, 'TH' + r.kase + ' – ' + r.kaseTen, r.tt, r.gc, (r.checklist || []).map(g => g.h + ': ' + g.items.join('; ')).join(' | ')]);
+  return { H1, R1, H2, R2, H3, R3 };
+}
+function exportXlsx() {
+  if (!ADM.length) { document.getElementById('impMsg').innerHTML = '<div class="warn">Chưa có hồ sơ để xuất.</div>'; return; }
+  const { H1, R1, H2, R2, H3, R3 } = tables(ADM);
   const blob = XLSX([
     { name: 'So_theo_doi_NPT', head: H1, rows: R1, w: [5, 10, 22, 14, 18, 12, 20, 26, 22, 12, 11, 16, 13, 12, 18, 22, 40, 10, 10, 34, 26, 26, 24, 11, 11, 16, 24, 12] },
-    { name: 'Du_lieu_ke_khai_CQT', head: H2, rows: R2, w: [5, 22, 14, 22, 22, 12, 11, 16, 24, 13, 12, 10, 10, 26, 24, 30, 16] },
+    { name: 'Du_lieu_ke_khai_CQT', head: H2, rows: R2, w: [5, 22, 14, 22, 22, 12, 11, 16, 24, 13, 12, 10, 10, 26, 24, 30, 16, 12] },
     { name: 'Ho_so_chua_du', head: H3, rows: R3, w: [5, 10, 22, 18, 12, 20, 26, 18, 28, 90] },
   ]);
   saveBlob(blob, 'Tong_hop_NPT_' + new Date().toLocaleDateString('vi-VN').replace(/\//g, '-') + '.xlsx');
