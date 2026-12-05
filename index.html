@@ -39,7 +39,7 @@ h3{font-size:15px;margin:14px 0 8px}
 .fld input,.fld select,.fld textarea{width:100%;padding:8px 10px;border:1px solid #cbbcbc;border-radius:7px;font:inherit;font-size:14px;background:#fff}
 .fld input.bad,.fld select.bad{border-color:#d00;background:#fff5f5}
 .fld .chk input{width:auto}
-.fld small{color:var(--mut);font-size:11.5px}
+.fld small{display:block;color:#5a4a4a;font-size:12.5px;line-height:1.45;margin-top:4px;background:#FBF6F6;border-left:3px solid #E3B5B5;padding:5px 8px;border-radius:0 6px 6px 0}
 .npt{border:1px solid var(--line);border-left:5px solid var(--red);border-radius:10px;padding:14px;margin-bottom:14px;background:#fff}
 .npt h4{margin:0 0 10px;font-size:15px}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0}
@@ -68,7 +68,9 @@ button{font:inherit;font-weight:600;border-radius:9px;padding:10px 18px;cursor:p
 .paper .tt{text-align:center;font-weight:bold;font-size:14pt;margin:18px 0 12px}
 .paper p{margin:4px 0;text-align:justify}
 .paper table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11pt}
-.paper th,.paper td{border:1px solid #000;padding:4px;vertical-align:top;text-align:center}
+.paper table{table-layout:fixed}
+.paper th,.paper td{border:1px solid #000;padding:4px;vertical-align:top;text-align:center;overflow-wrap:break-word}
+.paper table.t41{font-size:10pt}.paper table.t41 td,.paper table.t41 th{padding:3px 2px}
 .paper td.l{text-align:left}
 .paper .sign{display:flex;justify-content:flex-end;margin-top:14px}
 .paper .sign div{text-align:center;width:85mm}
@@ -143,18 +145,19 @@ button{font:inherit;font-weight:600;border-radius:9px;padding:10px 18px;cursor:p
       <p class="sub">Ô có dấu <b style="color:#C62828">*</b> là bắt buộc.</p>
       <div class="f">
         <div class="fld"><label>Họ và tên <i>*</i></label><input id="u_ten" data-req placeholder="VD: Nguyễn Văn An"></div>
-        <div class="fld"><label>Mã số thuế (số định danh cá nhân) <i>*</i></label><input id="u_mst" data-req inputmode="numeric" placeholder="12 số"></div>
+        <div class="fld"><label>Mã số thuế (Số ĐDCN/CCCD) <i>*</i></label><input id="u_mst" data-req inputmode="numeric" placeholder="12 số"></div>
         <div class="fld"><label>Mã nhân viên <i>*</i></label><input id="u_manv" data-req></div>
-        <div class="fld"><label>Phòng ban / Chi nhánh / Nhà máy <i>*</i></label><input id="u_bp" data-req></div>
+        <div class="fld"><label>Phòng ban / Chi nhánh / Nhà máy <i>*</i></label><select id="u_bp" data-req><option value="">-- chọn --</option><option>Ban Tổng giám đốc</option><option>Phòng Công nghệ thông tin</option><option>Phòng Đăng ký sản phẩm</option><option>Phòng Hành chính nhân sự</option><option>Phòng Kho vận</option><option>Phòng Marketing</option><option>Phòng Mua hàng</option><option>Phòng Tài chính Kế toán</option><option>Phòng Vận hành kinh doanh</option><option>Chi nhánh Cần Thơ</option><option>Chi nhánh Đà Nẵng</option><option>Chi nhánh Hà Nội</option><option>Chi nhánh Hồ Chí Minh</option><option>Chi nhánh Ninh Bình</option><option>Chi nhánh Tây Nguyên</option><option>Chi nhánh Yên Bái</option><option>Nhà máy thuốc nước</option></select></div>
         <div class="fld"><label>Điện thoại <i>*</i></label><input id="u_dt" data-req inputmode="tel"></div>
         <div class="fld"><label>Email</label><input id="u_email" type="email"></div>
-        <div class="fld only07"><label>Nơi cấp giấy tờ tùy thân (dùng cho Mẫu 07)</label><input id="u_noicap" value="Bộ Công an"></div>
+        <div class="fld only07"><label>Nơi cấp Số ĐDCN/CCCD của bạn (dùng cho Mẫu 07)</label><select id="u_noicap" onchange="document.getElementById('fNoicapKhac').classList.toggle('hidden', this.value !== 'Khác')"><option>Bộ Công an</option><option>Cục CS QLHC về TTXH</option><option>Khác</option></select></div>
+        <div class="fld only07 hidden" id="fNoicapKhac"><label>Ghi rõ nơi cấp</label><input id="u_noicapkhac"></div>
         <div class="fld only07"><label>Nơi ở hiện tại (dùng cho Mẫu 07) <i>*</i></label><input id="u_noio"></div>
         <div class="fld only6"><label>Chức danh</label><input id="u_cd"></div>
         <div class="fld only6"><label>Hình thức bạn đã đăng ký với cơ quan thuế <i>*</i></label><select id="u_ht"><option value="">-- chọn --</option><option>eTax</option><option>eTax Mobile</option><option>VNeID</option><option>Nộp tại cơ quan thuế</option></select></div>
         <div class="fld only6"><label>Loại khai báo <i>*</i></label><select id="u_loai" onchange="drawNpts()"><option value="">-- chọn --</option><option>Khai báo lần đầu</option><option>Tăng NPT</option><option>Giảm NPT</option><option>Thay đổi thông tin NPT</option></select></div>
         <div class="fld only6"><label>Tài liệu nộp kèm</label><div class="chk" style="margin:4px 0"><input type="checkbox" id="u_tk20"><span>Có bản chụp Tờ khai 20-ĐKT đã nộp cho cơ quan thuế</span></div></div>
-        <div class="fld"><label>Địa danh ghi ở cuối giấy</label><input id="u_diadanh" placeholder="VD: Vĩnh Long"></div>
+        <div class="fld"><label>Tỉnh/thành phố nơi bạn điền tờ khai</label><input id="u_diadanh" placeholder="VD: Vĩnh Long"></div>
         <div class="fld"><label>Ngày lập</label><input id="u_ngay" type="date"></div>
       </div>
     </div>
@@ -172,6 +175,7 @@ button{font:inherit;font-weight:600;border-radius:9px;padding:10px 18px;cursor:p
     <div class="card">
       <h2>Hồ sơ của bạn đã sẵn sàng</h2>
       <p class="sub">Kiểm tra lại nội dung, sau đó <b>In / Lưu PDF</b> hoặc <b>Tải file Word</b>. In ra, <b>ký và ghi rõ họ tên</b>, kèm bản chụp giấy tờ theo danh sách, nộp cho P.HCNS <b>trước ngày 20</b> hằng tháng.</p>
+      <div class="grp" id="attBox" style="background:#fff"></div>
       <div class="tabs" id="docTabs"></div>
       <div class="big" id="sendBox"></div>
       <div class="btns" style="justify-content:flex-start">
@@ -282,12 +286,12 @@ const F = (n, i, key, label, o = {}) => {
   const v = (n[key] ?? '').toString().replace(/"/g, '&quot;');
   const req = o.req ? ' data-req' : '';
   if (o.sel) return `<div class="fld"><label>${label}${o.req ? ' <i>*</i>' : ''}</label><select data-i="${i}" data-k="${key}"${req}><option value="">-- chọn --</option>${o.sel.map(s => `<option ${s === n[key] ? 'selected' : ''}>${s}</option>`).join('')}</select>${o.hint ? `<small>${o.hint}</small>` : ''}</div>`;
-  return `<div class="fld"><label>${label}${o.req ? ' <i>*</i>' : ''}</label><input data-i="${i}" data-k="${key}" value="${v}" placeholder="${o.ph || ''}" ${o.num ? 'inputmode="numeric"' : ''}${req} ${o.fmt ? `data-fmt="${o.fmt}"` : ''}>${o.hint ? `<small>${o.hint}</small>` : ''}</div>`;
+  return `<div class="fld"${o.hint && o.hint.length > 120 ? ' style="grid-column:1/-1"' : ''}><label>${label}${o.req ? ' <i>*</i>' : ''}</label><input data-i="${i}" data-k="${key}" value="${v}" placeholder="${o.ph || ''}" ${o.num ? 'inputmode="numeric"' : ''}${req} ${o.fmt ? `data-fmt="${o.fmt}"` : ''}>${o.hint ? `<small>${o.hint}</small>` : ''}</div>`;
 };
 function drawNpts() {
   const k = S.kase;
   document.getElementById('s3title').textContent = ['', 'Thông tin người phụ thuộc đăng ký mới', 'Thông tin người phụ thuộc chuyển từ công ty cũ', 'Thông tin cần thay đổi', 'Người phụ thuộc cần giảm', 'Người phụ thuộc chuyển từ người khác sang cho bạn', 'Người phụ thuộc bạn đã đăng ký với cơ quan thuế'][k];
-  document.getElementById('s3sub').innerHTML = k === 1 ? 'Thông tin phải khớp với thẻ Căn cước / Cơ sở dữ liệu quốc gia về dân cư. Con chưa có thẻ Căn cước vẫn có số định danh cá nhân (ghi trên Giấy khai sinh hoặc tra trên VNeID).'
+  document.getElementById('s3sub').innerHTML = k === 1 ? 'Thông tin phải khớp với thẻ Căn cước / Cơ sở dữ liệu quốc gia về dân cư. Con chưa có thẻ Căn cước vẫn có Số ĐDCN (số định danh cá nhân, ghi trên Giấy khai sinh hoặc tra trên VNeID).'
     : k === 2 ? 'Lấy mã số thuế người phụ thuộc trên eTax Mobile (Đăng ký thuế → Tra cứu thông tin người phụ thuộc) và chụp màn hình thông tin chi tiết để nộp kèm.'
     : k === 6 ? 'Ghi đúng thông tin <b>đã được cơ quan thuế ghi nhận</b> (xem trên eTax Mobile: Đăng ký thuế → Tra cứu thông tin người phụ thuộc) và chụp màn hình thông tin chi tiết từng người để nộp kèm. Giảm người phụ thuộc thì ghi thời điểm kết thúc.'
     : k === 5 ? '<b>Người đang đăng ký giảm trừ</b> cho người phụ thuộc phải <b>báo giảm trước</b> (khai thời điểm kết thúc). Bạn chỉ được tính giảm trừ <b>từ tháng sau</b> tháng kết thúc đó. Mỗi người phụ thuộc chỉ được tính cho một người trong cùng thời gian.'
@@ -309,28 +313,28 @@ function drawNpts() {
         h += F(n, i, 'quoctich', 'Quốc tịch (ghi cụ thể)', { req: 1 });
         h += F(n, i, 'hc_so', 'Số hộ chiếu', { req: 1 }) + F(n, i, 'hc_ngay', 'Ngày cấp hộ chiếu', { req: 1, ph: 'dd/mm/yyyy', fmt: 'date' }) + F(n, i, 'hc_noi', 'Nơi cấp hộ chiếu', { req: 1 });
         h += F(n, i, 'dc_tt', 'Địa chỉ nơi thường trú', { req: 1 }) + F(n, i, 'dc_ht', 'Địa chỉ hiện tại', { req: 1 });
-      } else h += F(n, i, 'sdd', 'Số định danh cá nhân', { req: 1, num: 1, ph: '12 số', fmt: 'id12' });
+      } else h += F(n, i, 'sdd', 'Số ĐDCN/CCCD', { req: 1, num: 1, ph: '12 số', fmt: 'id12' });
       h += F(n, i, 'dt', 'Điện thoại liên hệ') + F(n, i, 'em', 'Email');
       h += F(n, i, 'rel', 'Quan hệ với bạn (ghi trên giấy ủy quyền)', { req: 1 });
-      h += F(n, i, 'bd', 'Thời điểm bắt đầu tính giảm trừ', { req: 1, ph: 'mm/yyyy', fmt: 'my', hint: 'Tháng/năm bắt đầu nghĩa vụ nuôi dưỡng' });
+      h += F(n, i, 'bd', 'Thời điểm bắt đầu tính giảm trừ', { req: 1, ph: 'mm/yyyy', fmt: 'my', hint: 'Là tháng bạn <b>bắt đầu có nghĩa vụ nuôi dưỡng</b> người này. VD: con sinh tháng 03/2026 → ghi <b>03/2026</b>; kết hôn tháng 09/2026 → ghi <b>09/2026</b>. Nếu đã nuôi dưỡng từ những năm trước → ghi <b>tháng 01 của năm đang kê khai</b> (VD: 01/2026). Lương tại Công ty được giảm trừ từ kỳ lương tháng P.HCNS nhận hồ sơ hợp lệ (trước ngày 20); các tháng trước đó được tính bù khi quyết toán thuế cuối năm.' });
       h += F(n, i, 'kt', 'Thời điểm kết thúc tính giảm trừ', { ph: 'mm/yyyy (để trống nếu chưa xác định)', fmt: 'my' });
     } else if (k === 2) {
       h += F(n, i, 'ten', 'Họ và tên', { req: 1 }) + F(n, i, 'mst', 'Mã số thuế người phụ thuộc', { req: 1, num: 1, fmt: 'mst' });
       h += F(n, i, 'ns', 'Ngày, tháng, năm sinh', { req: 1, ph: 'dd/mm/yyyy', fmt: 'date' }) + F(n, i, 'rel', 'Quan hệ với bạn', { req: 1 });
-      h += F(n, i, 'bdcu', 'Thời điểm bắt đầu giảm trừ (theo eTax)', { ph: 'mm/yyyy', fmt: 'my' });
+      h += F(n, i, 'bdcu', 'Thời điểm bắt đầu giảm trừ (theo eTax)', { ph: 'mm/yyyy', fmt: 'my', hint: 'Là tháng người này <b>được đăng ký giảm trừ lần đầu</b> (khi bạn làm ở công ty cũ). Xem trên eTax Mobile: Đăng ký thuế → Tra cứu thông tin người phụ thuộc → chạm vào tên → dòng "Thời điểm bắt đầu giảm trừ". Ghi để P.HCNS đối chiếu; không làm thay đổi đăng ký với cơ quan thuế.' });
       h += F(n, i, 'ctycu', 'Công ty cũ (tên – mã số thuế)', { req: 1 });
-      h += F(n, i, 'bd', 'Tháng bắt đầu giảm trừ tại Bepharco', { req: 1, ph: 'mm/yyyy', fmt: 'my' });
+      h += F(n, i, 'bd', 'Tháng bắt đầu giảm trừ tại Bepharco', { req: 1, ph: 'mm/yyyy', fmt: 'my', hint: 'Là tháng bạn muốn Bepharco <b>bắt đầu trừ khi tính thuế trên lương</b>, thường là <b>tháng đầu tiên bạn nhận lương tại Bepharco</b>. Nếu trong tháng đó công ty cũ vẫn trả lương và đã giảm trừ cho người này, ghi <b>tháng kế tiếp</b> để không bị trùng.' });
     } else if (k === 6) {
       const giam = val('u_loai') === 'Giảm NPT';
       h += F(n, i, 'ten', 'Họ và tên người phụ thuộc', { req: 1 }) + F(n, i, 'ns', 'Ngày sinh', { req: 1, ph: 'dd/mm/yyyy', fmt: 'date' });
-      h += F(n, i, 'sdd', 'Số định danh cá nhân / MST của NPT', { req: 1, num: 1, fmt: 'mst' }) + F(n, i, 'rel', 'Quan hệ với bạn', { req: 1 });
-      h += F(n, i, 'bd', 'Thời điểm bắt đầu giảm trừ', { req: !giam, ph: 'mm/yyyy', fmt: 'my' }) + F(n, i, 'kt', 'Thời điểm kết thúc giảm trừ' + (giam ? '' : ' (nếu có)'), { req: giam, ph: 'mm/yyyy', fmt: 'my' });
+      h += F(n, i, 'sdd', 'Số ĐDCN/CCCD hoặc MST của NPT', { req: 1, num: 1, fmt: 'mst' }) + F(n, i, 'rel', 'Quan hệ với bạn', { req: 1 });
+      h += F(n, i, 'bd', 'Thời điểm bắt đầu giảm trừ', { req: !giam, ph: 'mm/yyyy', fmt: 'my', hint: 'Ghi <b>đúng như đã đăng ký với cơ quan thuế</b> – xem trên eTax Mobile: Đăng ký thuế → Tra cứu thông tin người phụ thuộc → chạm vào tên.' }) + F(n, i, 'kt', 'Thời điểm kết thúc giảm trừ' + (giam ? '' : ' (nếu có)'), { req: giam, ph: 'mm/yyyy', fmt: 'my' });
     } else if (k === 5) {
       h += F(n, i, 'ten', 'Họ và tên người phụ thuộc', { req: 1 }) + F(n, i, 'ns', 'Ngày, tháng, năm sinh', { req: 1, ph: 'dd/mm/yyyy', fmt: 'date' });
-      h += F(n, i, 'sdd', 'Số định danh cá nhân', { req: 1, num: 1, ph: '12 số', fmt: 'id12' }) + F(n, i, 'mst', 'Mã số thuế người phụ thuộc (nếu khác số định danh)', { num: 1, fmt: 'mst' });
+      h += F(n, i, 'sdd', 'Số ĐDCN/CCCD', { req: 1, num: 1, ph: '12 số', fmt: 'id12' }) + F(n, i, 'mst', 'Mã số thuế người phụ thuộc (nếu khác Số ĐDCN)', { num: 1, fmt: 'mst' });
       h += F(n, i, 'dt', 'Điện thoại liên hệ') + F(n, i, 'em', 'Email');
       h += F(n, i, 'rel', 'Quan hệ với bạn', { req: 1 });
-      h += F(n, i, 'bd', 'Tháng bắt đầu giảm trừ cho bạn', { req: 1, ph: 'mm/yyyy', fmt: 'my', hint: 'Từ tháng sau tháng kết thúc giảm trừ ở người đăng ký trước' });
+      h += F(n, i, 'bd', 'Tháng bắt đầu giảm trừ cho bạn', { req: 1, ph: 'mm/yyyy', fmt: 'my', hint: 'Phải <b>sau</b> tháng kết thúc giảm trừ ở người đăng ký trước. VD: vợ báo giảm, kết thúc 12/2026 → bạn ghi <b>01/2027</b>.' });
     } else if (k === 3) {
       h += F(n, i, 'ten', 'Họ và tên (đang đăng ký)', { req: 1 }) + F(n, i, 'mst', 'Mã số thuế người phụ thuộc', { req: 1, num: 1, fmt: 'mst' });
       h += `</div><h3>Nội dung thay đổi</h3><table class="chtbl"><tr><th style="width:32%">Chỉ tiêu</th><th>Thông tin cũ</th><th>Thông tin mới</th><th style="width:40px"></th></tr>` +
@@ -466,7 +470,9 @@ function checklist() {
 const has07 = () => [1, 2, 5].includes(S.kase) && S.npts.some(n => isKhac(n.type));
 
 /* ================== LẬP GIẤY TỜ ================== */
+const noiCap = () => { const v = val('u_noicap'); return v === 'Khác' ? val('u_noicapkhac') : v === 'Cục CS QLHC về TTXH' ? 'Cục Cảnh sát quản lý hành chính về trật tự xã hội' : v; };
 const val = id => (document.getElementById(id).value || '').trim();
+const brk = s => esc(s).replace(/([@._-])/g, '$1&#8203;');
 const esc = s => (s || '').toString().replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const dots = (s, w = '……………') => s ? esc(s) : `<span class="dots">${w}</span>`;
 function ngayLap() {
@@ -475,10 +481,28 @@ function ngayLap() {
 }
 const HEAD = (mau) => `<div class="mau"><b>Mẫu số: ${mau}</b><br><i>(Kèm theo Thông tư số 90/2026/TT-BTC ngày 30 tháng 6 năm 2026 của Bộ trưởng Bộ Tài chính)</i></div>
 <div class="qh">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div><div class="tn"><u>Độc lập - Tự do - Hạnh phúc</u></div>`;
-function attachList() {
-  const L = []; checklist().slice(1).forEach((g, i) => g.items.forEach(x => { if (!/^Không cần|^Giải trình|Mẫu 07|^File dữ liệu|nếu có\)$/.test(x)) L.push('Bản chụp ' + x.charAt(0).toLowerCase() + x.slice(1).replace(/ \(.*?\)$/, '') + ' – ' + (S.npts[i].ten || '')); }));
-  if (has07()) L.push('Bảng kê khai về người phải trực tiếp nuôi dưỡng (Mẫu 07/XN-NPT-TNCN)');
-  return [...new Set(L)];
+function attachItems() {
+  const out = [], seen = new Set();
+  checklist().slice(1).forEach((g, i) => g.items.forEach(x => {
+    if (/^Không cần|^Giải trình|Mẫu 07|^File dữ liệu/.test(x)) return;
+    const opt = /\((nếu|có thể)[^)]*\)$/.test(x);
+    let t = x.replace(/ \(nếu có\)/g, '').replace(/ \([^)]{10,}\)$/, '');
+    if (!/^Ảnh chụp/.test(t)) t = 'Bản chụp ' + t.charAt(0).toLowerCase() + t.slice(1);
+    if (!/(^|[\s/])bạn($|[\s,;)(])/.test(t)) t += ' – ' + (S.npts[i].ten || '');
+    if (seen.has(t)) return; seen.add(t); out.push({ k: t, def: !opt });
+  }));
+  if (has07()) out.push({ k: 'Bảng kê khai về người phải trực tiếp nuôi dưỡng (Mẫu 07/XN-NPT-TNCN)', def: true });
+  return out;
+}
+const attOn = it => (S.att && it.k in S.att) ? S.att[it.k] : it.def;
+function attachList() { return attachItems().filter(attOn).map(it => it.k); }
+function drawAttBox() {
+  const box = document.getElementById('attBox');
+  if (S.kase === 6) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  const items = attachItems();
+  box.innerHTML = `<b>📎 Hồ sơ, tài liệu đính kèm Giấy ủy quyền</b><br><span style="font-size:13px;color:#6b6b6b">Tích những giấy tờ bạn <b>thực sự nộp kèm</b>. Danh sách ở mục "Hồ sơ, tài liệu đính kèm" trên Giấy ủy quyền sẽ cập nhật theo.</span>` +
+    items.map((it, j) => `<div class="chk"><input type="checkbox" id="att${j}" ${attOn(it) ? 'checked' : ''} onchange="S.att=S.att||{};S.att[attachItems()[${j}].k]=this.checked;buildDocs()"><label for="att${j}">${esc(it.k)}</label></div>`).join('');
 }
 function doc41() {
   const k = S.kase;
@@ -488,11 +512,11 @@ function doc41() {
     h += `<p>Căn cứ Thông tư số 90/2026/TT-BTC, nay tôi ủy quyền cho <b>${CTY.ten}</b>, mã số thuế <b>${CTY.mst}</b> đăng ký thuế cho người phụ thuộc của tôi với các thông tin như sau:</p>`;
     const vn = S.npts.filter(n => !isNN(n)), nn = S.npts.filter(n => isNN(n));
     if (vn.length) h += `<p><i>a) Đối với người phụ thuộc là người có quốc tịch Việt Nam có thông tin trong Cơ sở dữ liệu quốc gia về dân cư:</i></p>
-      <table><tr><th>Họ và tên</th><th>Ngày, tháng, năm sinh</th><th>Số định danh cá nhân</th><th>Điện thoại liên hệ</th><th>Email</th><th>Quan hệ của người phụ thuộc với cá nhân</th><th>Thời điểm bắt đầu tính giảm trừ (tháng/năm)</th><th>Thời điểm kết thúc tính giảm trừ (tháng/năm)</th></tr>
-      ${vn.map(n => `<tr><td class="l">${esc(n.ten)}</td><td>${esc(n.ns)}</td><td>${esc(n.sdd)}</td><td>${esc(n.dt)}</td><td>${esc(n.em)}</td><td>${esc(n.rel)}</td><td>${esc(n.bd)}</td><td>${esc(n.kt)}</td></tr>`).join('')}</table>`;
+      <table class="t41"><colgroup><col width="14%"><col width="12%"><col width="15%"><col width="12.5%"><col width="16%"><col width="9.5%"><col width="10.5%"><col width="10.5%"></colgroup><tr><th>Họ và tên</th><th>Ngày, tháng, năm sinh</th><th>Số định danh cá nhân</th><th>Điện thoại liên hệ</th><th>Email</th><th>Quan hệ của người phụ thuộc với cá nhân</th><th>Thời điểm bắt đầu tính giảm trừ (tháng/năm)</th><th>Thời điểm kết thúc tính giảm trừ (tháng/năm)</th></tr>
+      ${vn.map(n => `<tr><td class="l">${esc(n.ten)}</td><td>${esc(n.ns)}</td><td>${esc(n.sdd)}</td><td>${esc(n.dt)}</td><td>${brk(n.em)}</td><td>${esc(n.rel)}</td><td>${esc(n.bd)}</td><td>${esc(n.kt)}</td></tr>`).join('')}</table>`;
     if (nn.length) h += `<p><i>b) Đối với người phụ thuộc là người có quốc tịch nước ngoài hoặc người có quốc tịch Việt Nam sinh sống tại nước ngoài:</i></p>
       <table><tr><th rowspan="2">Họ và tên</th><th rowspan="2">Ngày, tháng, năm sinh</th><th rowspan="2">Quốc tịch</th><th colspan="3">Thông tin Hộ chiếu</th><th rowspan="2">Địa chỉ nơi thường trú</th><th rowspan="2">Địa chỉ hiện tại</th><th rowspan="2">Điện thoại liên hệ</th><th rowspan="2">Email</th><th rowspan="2">Quan hệ của người phụ thuộc với cá nhân</th><th rowspan="2">Thời điểm bắt đầu tính giảm trừ</th><th rowspan="2">Thời điểm kết thúc tính giảm trừ</th></tr><tr><th>Số</th><th>Ngày cấp</th><th>Nơi cấp</th></tr>
-      ${nn.map(n => `<tr><td class="l">${esc(n.ten)}</td><td>${esc(n.ns)}</td><td>${esc(n.quoctich)}</td><td>${esc(n.hc_so)}</td><td>${esc(n.hc_ngay)}</td><td>${esc(n.hc_noi)}</td><td class="l">${esc(n.dc_tt)}</td><td class="l">${esc(n.dc_ht)}</td><td>${esc(n.dt)}</td><td>${esc(n.em)}</td><td>${esc(n.rel)}</td><td>${esc(n.bd)}</td><td>${esc(n.kt)}</td></tr>`).join('')}</table>`;
+      ${nn.map(n => `<tr><td class="l">${esc(n.ten)}</td><td>${esc(n.ns)}</td><td>${esc(n.quoctich)}</td><td>${esc(n.hc_so)}</td><td>${esc(n.hc_ngay)}</td><td>${esc(n.hc_noi)}</td><td class="l">${esc(n.dc_tt)}</td><td class="l">${esc(n.dc_ht)}</td><td>${esc(n.dt)}</td><td>${brk(n.em)}</td><td>${esc(n.rel)}</td><td>${esc(n.bd)}</td><td>${esc(n.kt)}</td></tr>`).join('')}</table>`;
   } else {
     h += `<p>Căn cứ Thông tư số 90/2026/TT-BTC, nay tôi ủy quyền cho <b>${CTY.ten}</b>, mã số thuế <b>${CTY.mst}</b> đăng ký thay đổi thông tin đăng ký thuế cho người phụ thuộc của tôi với các thông tin như sau:</p>
     <table><tr><th>Họ và tên</th><th>Mã số thuế</th><th>Chỉ tiêu</th><th>Thông tin đăng ký cũ</th><th>Thông tin đăng ký mới</th></tr>`;
@@ -518,7 +542,7 @@ function doc07() {
   <h5>I. THÔNG TIN NGƯỜI NỘP THUẾ</h5>
   <p>[01] Họ và tên người nộp thuế: <b>${esc(val('u_ten').toUpperCase())}</b></p>
   <p>[02] Mã số thuế: ${esc(val('u_mst'))}</p>
-  <p>[03] Nơi cấp: ${dots(val('u_noicap'))}</p>
+  <p>[03] Nơi cấp: ${dots(noiCap())}</p>
   <p>[04] Nơi ở hiện tại: ${dots(val('u_noio'))}</p>
   <p>Tôi kê khai những người dưới đây hiện đang sống cùng tôi và tôi có trách nhiệm trực tiếp nuôi dưỡng theo quy định tại khoản 2 Điều 47 Nghị định số 253/2026/NĐ-CP:</p>
   <table><tr><th>STT<br>[05]</th><th>Họ và tên người phụ thuộc<br>[06]</th><th>Ngày, tháng, năm sinh<br>[07]</th><th>Số định danh cá nhân / Mã số thuế / Hộ chiếu<br>[08]</th><th>Quan hệ với người nộp thuế<br>[09]</th><th>Nơi ở hiện tại của người phụ thuộc<br>[10]</th><th>Tỷ lệ suy giảm khả năng lao động (%)<br>[11]</th><th>Thu nhập bình quân tháng trong năm (đồng)<br>[12]</th></tr>
@@ -589,7 +613,7 @@ function buildDocs() {
   if (has07()) DOCS.push({ t: 'Bảng kê 07/XN-NPT-TNCN', f: 'Bang_ke_07-XN-NPT-TNCN', h: doc07() });
   DOCS.push({ t: 'Danh sách hồ sơ cần chuẩn bị', f: 'Danh_sach_ho_so_NPT', h: docList() });
   document.getElementById('papers').innerHTML = DOCS.map((d, i) => `<div class="paper" id="doc${i}">${d.h}</div>`).join('');
-  curDoc = -1; showDoc(-1);
+  showDoc(typeof curDoc === 'number' && curDoc < DOCS.length ? curDoc : -1);
 }
 function showDoc(i) {
   curDoc = i;
@@ -599,7 +623,7 @@ function showDoc(i) {
 function printDoc() { window.print(); }
 function downloadWord() {
   const list = curDoc === -1 ? DOCS : [DOCS[curDoc]];
-  const css = `body{font-family:"Times New Roman";font-size:13pt;line-height:1.35}.mau{border:1px solid #000;padding:3px 8px;font-size:11pt;text-align:center;width:250pt;margin-left:auto}.qh,.tn{text-align:center;font-weight:bold}.tt{text-align:center;font-weight:bold;font-size:14pt;margin:14pt 0 10pt}p{margin:3pt 0;text-align:justify}table{border-collapse:collapse;width:100%;font-size:11pt}th,td{border:1px solid #000;padding:3pt;text-align:center;vertical-align:top}td.l{text-align:left}.sign{text-align:right}.sign div{display:inline-block;text-align:center;width:240pt;margin-left:auto}h5{font-size:13pt;margin:8pt 0 3pt}.dots{color:#555}`;
+  const css = `body{font-family:"Times New Roman";font-size:13pt;line-height:1.35}.mau{border:1px solid #000;padding:3px 8px;font-size:11pt;text-align:center;width:250pt;margin-left:auto}.qh,.tn{text-align:center;font-weight:bold}.tt{text-align:center;font-weight:bold;font-size:14pt;margin:14pt 0 10pt}p{margin:3pt 0;text-align:justify}table{border-collapse:collapse;width:100%;font-size:11pt;table-layout:fixed}th,td{border:1px solid #000;padding:3pt;text-align:center;vertical-align:top}table.t41{font-size:10pt}td.l{text-align:left}.sign{text-align:right}.sign div{display:inline-block;text-align:center;width:240pt;margin-left:auto}h5{font-size:13pt;margin:8pt 0 3pt}.dots{color:#555}`;
   const body = list.map((d, i) => d.h.replace('<div class="sign">', '<div class="sign" align="right">') + (i < list.length - 1 ? '<br style="page-break-before:always" clear="all">' : '')).join('');
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>@page{size:21cm 29.7cm;margin:1.6cm 1.4cm 1.6cm 2cm}${css}</style></head><body>${body}</body></html>`;
   const blob = new Blob(['﻿', html], { type: 'application/msword' });
@@ -612,7 +636,7 @@ function downloadWord() {
 function go(n) {
   if (n === 2 && !S.kase) { (window.alertSafe||alert)('Vui lòng chọn một trường hợp.'); return; }
   if (n === 3 && step === 2) { if (!Object.values(S.qty).some(q => q > 0)) { (window.alertSafe||alert)('Vui lòng chọn ít nhất một người phụ thuộc.'); return; } syncNpts(); drawNpts(); }
-  if (n === 4) { if (!validate()) return; buildDocs(); drawSendBox(); }
+  if (n === 4) { if (!validate()) return; curDoc = -1; buildDocs(); drawAttBox(); drawSendBox(); }
   if (n === 2) drawTypes();
   step = n;
   ['s1', 's2', 's3', 's4'].forEach((id, i) => document.getElementById(id).classList.toggle('hidden', i + 1 !== n));
@@ -623,7 +647,7 @@ function go(n) {
 /* ================== FILE DỮ LIỆU (NLĐ) ================== */
 const unacc = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
 function dataName() { return 'NPT_' + (unacc(val('u_manv')) || 'MaNV').replace(/[^\w-]/g, '') + '_' + (unacc(val('u_ten')) || 'NLD').replace(/\s+/g, '_').replace(/[^\w-]/g, '') + '.json'; }
-const USERF = ['ten', 'mst', 'manv', 'bp', 'dt', 'email', 'noicap', 'noio', 'diadanh', 'ngay', 'cd', 'ht', 'loai'];
+const USERF = ['ten', 'mst', 'manv', 'bp', 'dt', 'email', 'noicap', 'noicapkhac', 'noio', 'diadanh', 'ngay', 'cd', 'ht', 'loai'];
 function makeRecord() {
   const u = {}; USERF.forEach(k => u[k] = val('u_' + k)); u.tk20 = document.getElementById('u_tk20').checked;
   return { app: 'BPC-NPT', ver: 1, id: 'R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), xuat: new Date().toLocaleString('vi-VN'),
